@@ -548,53 +548,6 @@ function teacherDialog() {
     return document.querySelector(teacherMode === 'voice'
         ? '#teacher-call-page .teacher-dialog' : '#ai-chat-modal .teacher-dialog');
 }
-function playTeacherGreeting() {
-    if (PHASE < 3 || teacherMode !== 'voice') return;
-    callReadyToFinish = false;
-    callTranscript = '';
-    stopVoiceRecognition();
-    stopTeacherVoice();
-    const audio = document.getElementById('teacher-call-audio');
-    const teacher = TEACHER_AVATARS[currentTeacher];
-    const session = speechSequence;
-    const questionEl = document.getElementById('teacher-call-question');
-    const captionEl = document.getElementById('teacher-call-caption');
-    const badgeEl = document.getElementById('teacher-call-badge');
-    if (questionEl) questionEl.textContent = '';
-    if (captionEl) captionEl.textContent = teacher?.greeting || '';
-    if (!audio || !teacher?.audio) {
-        if (badgeEl) badgeEl.textContent = '已接通';
-        setVoiceStatus('已接通 · 点击说话', 'voice');
-        return;
-    }
-    audio.src = teacher.audio;
-    audio.currentTime = 0;
-    audio.muted = voiceMuted;
-    if (badgeEl) badgeEl.textContent = '正在通话';
-    audio.onplaying = () => {
-        if (session !== speechSequence) return;
-        teacherSpeaking = true;
-        teacherDialog()?.classList.add('speaking', 'original-playing');
-        setVoiceStatus('导师正在发言…', 'voice');
-    };
-    audio.onended = () => {
-        if (session !== speechSequence) return;
-        teacherSpeaking = false;
-        teacherDialog()?.classList.remove('speaking', 'original-playing');
-        if (badgeEl) badgeEl.textContent = '已接通';
-        setVoiceStatus('已接通 · 点击说话', 'voice');
-    };
-    const fallback = () => {
-        if (session !== speechSequence) return;
-        teacherSpeaking = false;
-        teacherDialog()?.classList.remove('speaking', 'original-playing');
-        if (badgeEl) badgeEl.textContent = '已接通';
-        setVoiceStatus('已接通 · 点击说话或重听开场白', 'voice');
-    };
-    audio.onerror = fallback;
-    setVoiceStatus('正在接通语音…', 'voice');
-    try { audio.play()?.catch(fallback); } catch (_) { fallback(); }
-}
 function startTeacherCall() {
     if (PHASE < 3) return;
     callReadyToFinish = false;
@@ -603,7 +556,11 @@ function startTeacherCall() {
     stopTeacherVoice();
     setTeacherMode('voice');
     openAppPage('teacher-call-page');
-    playTeacherGreeting();
+    document.getElementById('teacher-call-question').textContent = '';
+    document.getElementById('teacher-call-caption').textContent = '';
+    const badge = document.getElementById('teacher-call-badge');
+    if (badge) badge.textContent = '语音通话';
+    setVoiceStatus('已接通 · 点击说话', 'voice');
     document.getElementById('teacher-call-mic').focus({ preventScroll: true });
 }
 function endTeacherCall() {
@@ -641,36 +598,27 @@ function toggleTeacherCallInput() {
         callReadyToFinish = false;
         stopVoiceRecognition();
         const text = callTranscript.trim().slice(0, 1000);
-        if (!text) {
+        if (text) {
+            teacherConversations[currentTeacher].push({ role: 'user', text });
+            appendTeacherMessage('user', text);
+            document.getElementById('teacher-call-question').textContent = `我：${text}`;
+        } else {
             document.getElementById('teacher-call-question').textContent = '';
-            setListeningUI(false);
-            setVoiceStatus('未识别到语音内容，请重新点击说话或切回打字。', 'voice');
-            return;
         }
-        teacherConversations[currentTeacher].push({ role: 'user', text });
-        appendTeacherMessage('user', text);
-        document.getElementById('teacher-call-question').textContent = `我：${text}`;
         playTeacherReply(text);
         return;
     }
     stopTeacherVoice();
-    callReadyToFinish = false;
+    callReadyToFinish = true;
     callTranscript = '';
     toggleVoiceInput();
+    setListeningUI(Boolean(recognition));
     if (!recognition) {
-        callReadyToFinish = false;
-        setListeningUI(false);
+        setVoiceStatus('麦克风暂不可用，点击「说完了」可直接听导师回复，或切回打字。', 'voice');
     }
 }
 function playTeacherReply(explicitQuestion = '') {
     if (PHASE < 3 || teacherMode !== 'voice') return;
-    const question = (explicitQuestion || callTranscript).trim();
-    if (!question) {
-        callReadyToFinish = false;
-        setListeningUI(false);
-        setVoiceStatus('未识别到语音内容，请点击说话重试。', 'voice');
-        return;
-    }
     callReadyToFinish = false;
     stopVoiceRecognition();
     stopTeacherVoice();
@@ -678,6 +626,7 @@ function playTeacherReply(explicitQuestion = '') {
     const teacher = TEACHER_AVATARS[currentTeacher];
     const session = speechSequence;
     const history = teacherConversations[currentTeacher];
+    const question = (explicitQuestion || callTranscript).trim() || teacher.prompts[0];
     const reply = buildTeacherReply(question, currentTeacher, history);
     callTranscript = '';
     history.push({ role: 'assistant', text: reply });
@@ -691,25 +640,25 @@ function playTeacherReply(explicitQuestion = '') {
     audio.onplaying = () => {
         if (session !== speechSequence) return;
         teacherSpeaking = true;
-        teacherDialog().classList.add('speaking', 'original-playing');
-        setVoiceStatus('正在回复');
+        teacherDialog()?.classList.add('speaking', 'original-playing');
+        setVoiceStatus('正在回复', 'voice');
     };
     audio.onended = () => {
         if (session !== speechSequence) return;
         teacherSpeaking = false;
-        teacherDialog().classList.remove('speaking', 'original-playing');
+        teacherDialog()?.classList.remove('speaking', 'original-playing');
         document.getElementById('teacher-call-badge').textContent = '已接通';
-        setVoiceStatus('已接通 · 点击说话');
+        setVoiceStatus('已接通 · 点击说话', 'voice');
     };
     const unavailable = () => {
         if (session !== speechSequence) return;
         teacherSpeaking = false;
-        teacherDialog().classList.remove('speaking', 'original-playing');
+        teacherDialog()?.classList.remove('speaking', 'original-playing');
         document.getElementById('teacher-call-badge').textContent = '语音通话';
-        setVoiceStatus('回复暂时无法播放，请重试。');
+        setVoiceStatus('回复暂时无法播放，请重试。', 'voice');
     };
     audio.onerror = unavailable;
-    setVoiceStatus('正在回复');
+    setVoiceStatus('正在回复', 'voice');
     try { audio.play()?.catch(unavailable); } catch (_) { unavailable(); }
 }
 function stopVoiceRecognition() {
@@ -767,7 +716,6 @@ function toggleVoiceInput() {
     active.onerror = event => {
         if (session !== recognitionSequence) return;
         failed = true;
-        if (mode === 'voice') callReadyToFinish = false;
         const errors = {
             'not-allowed': '麦克风权限未开启，请在浏览器设置中允许，或切回打字。',
             'service-not-allowed': '语音识别服务不可用，请切回打字。',
@@ -776,7 +724,8 @@ function toggleVoiceInput() {
             network: '语音识别网络不可用，请检查网络或切回打字。',
             aborted: '已停止语音输入。'
         };
-        setVoiceStatus(errors[event.error] || '语音识别暂不可用，请改用打字。', mode);
+        const baseError = errors[event.error] || '语音识别暂不可用，请改用打字。';
+        setVoiceStatus(mode === 'voice' ? `${baseError.replace(/[。.]$/, '')}；也可点击「说完了」直接听导师回复。` : baseError, mode);
         recognition = null;
         setListeningUI(false);
     };
@@ -788,15 +737,9 @@ function toggleVoiceInput() {
             return;
         }
         if (mode === 'voice') {
-            if (callTranscript.trim()) {
-                callReadyToFinish = true;
-                setListeningUI(false);
-                setVoiceStatus('识别已暂停，点击「说完了」发送', 'voice');
-            } else {
-                callReadyToFinish = false;
-                setListeningUI(false);
-                setVoiceStatus('未识别到语音，请点击说话重试。', 'voice');
-            }
+            callReadyToFinish = true;
+            setListeningUI(false);
+            setVoiceStatus(callTranscript.trim() ? '识别已暂停，点击「说完了」发送' : '点击「说完了」听导师回复，或切回打字。', 'voice');
             return;
         }
         setListeningUI(false);
@@ -1151,10 +1094,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button id="teacher-call-mic" class="call-mic" onclick="toggleTeacherCallInput()" aria-label="开始语音输入" aria-pressed="false"><i class="fa-solid fa-microphone"></i><span>说话</span></button>
                         <button class="call-end" onclick="endTeacherCall()"><i class="fa-solid fa-phone-slash"></i><span>结束通话</span></button>
                     </div>
-                    <div class="teacher-call-footer-actions" style="display:flex;justify-content:center;gap:16px;align-items:center;flex-wrap:wrap;">
-                        <button id="teacher-call-greeting-btn" class="teacher-call-keyboard" type="button" onclick="playTeacherGreeting()"><i class="fa-solid fa-rotate-right"></i> 重听开场白</button>
-                        <button class="teacher-call-keyboard" type="button" onclick="endTeacherCall()"><i class="fa-solid fa-keyboard"></i> 切回打字</button>
-                    </div>
+                    <button class="teacher-call-keyboard" type="button" onclick="endTeacherCall()"><i class="fa-solid fa-keyboard"></i> 切回打字</button>
                 </section>
             </section>
         </div>
