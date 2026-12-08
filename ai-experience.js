@@ -10,7 +10,7 @@ const TEACHER_AVATARS = {
         video: './assets/teachers/wang-mudi-reference.mp4',
         audio: './assets/teachers/wang-mudi-voice.m4a',
         videoTopic: '2026 油价暴涨，对普通人的影响',
-        greeting: '想聊全球趋势，还是家庭资产配置？我们先从你的目标开始。',
+        greeting: '想聊全球趋势，还是家庭资产配置？我们先从您的目标开始。',
         prompts: ['怎样看全球资产配置？', '如何平衡现金流与长期配置？', '如何规划家人的健康保障？']
     },
     tao: {
@@ -94,35 +94,35 @@ function openHomeColumn(key) {
 }
 const HEALTH_PRODUCTS = [
     {
-        id: 'health-probiotics', title: '日常营养 · 复合益生菌', type: '营养保健', category: 'nutrition',
+        id: 'health-probiotics', title: '日常营养 · 复合益生菌', type: '营养保健', category: 'nutrition', badgeKey: 'health', entitlementKeys: [],
         tag: '日常营养', price: 398,
         img: experienceImage('Premium probiotic supplement amber glass bottle with cream packaging on warm peach travertine pedestal, soft natural sunlight, botanical accent, realistic luxury wellness product photography, no readable text'),
         subtitle: '30 日装 · 日常营养补充', format: '实物寄送 · 30 日装',
-        desc: '日常营养补充的产品示例。选购前请核对菌株、配料、保质期及储存要求；有基础疾病、孕期或正在用药时先咨询医生。',
+        desc: '用于日常营养补充。选购前请核对菌株、配料、保质期及储存要求；有基础疾病、孕期或正在用药时先咨询医生。',
         highlights: ['核对菌株与配料信息', '关注储存与运输要求', '不作为疾病治疗手段']
     },
     {
-        id: 'health-hk', title: '香港高端医疗 · 专属体检', type: '医疗服务', category: 'medical',
+        id: 'health-hk', title: '香港高端医疗 · 专属体检', type: '医疗服务', category: 'medical', badgeKey: 'health', entitlementKeys: ['medical'],
         tag: '香港医疗', price: 6800,
         img: experienceImage('Premium Hong Kong private medical examination suite, cool teal glass partitions, clean modern diagnostic equipment, panoramic harbour daylight, realistic architectural photography'),
         subtitle: '体检项目沟通 · 中文服务对接', format: '香港到院 · 预约服务',
-        desc: '提供体检需求沟通与预约对接的服务示例。具体项目、医生、机构资质及费用须在预约前确认，检查安排以医生评估为准。',
+        desc: '提供体检需求沟通与预约对接服务。具体项目、医生、机构资质及费用须在预约前确认，检查安排以医生评估为准。',
         highlights: ['预约前核对检查项目', '中文服务沟通', '体检后报告解读安排']
     },
     {
-        id: 'health-omega', title: '日常营养 · Omega-3 鱼油', type: '营养保健', category: 'nutrition',
+        id: 'health-omega', title: '日常营养 · Omega-3 鱼油', type: '营养保健', category: 'nutrition', badgeKey: 'health', entitlementKeys: [],
         tag: '营养补充', price: 568,
         img: experienceImage('Premium omega-3 fish oil dark blue bottle with golden softgel capsules on ivory stone, warm honey sunlight, precise realistic luxury supplement product photography, no readable text'),
         subtitle: '60 粒装 · 日常营养补充', format: '实物寄送 · 60 粒装',
-        desc: '营养补充产品示例。请核对成分、剂量与过敏提示；正在使用抗凝药物或计划手术时先向医生确认，不替代正常饮食与治疗。',
+        desc: '日常营养补充配方。请核对成分、剂量与过敏提示；正在使用抗凝药物或计划手术时先向医生确认，不替代正常饮食与治疗。',
         highlights: ['核对 EPA 与 DHA 含量', '关注过敏与用药提示', '按实际标签说明使用']
     },
     {
-        id: 'health-consult', title: '香港医疗 · 专科咨询对接', type: '医疗服务', category: 'medical',
+        id: 'health-consult', title: '香港医疗 · 专科咨询对接', type: '医疗服务', category: 'medical', badgeKey: 'health', entitlementKeys: ['medical'],
         tag: '专科咨询', price: 1800,
         img: experienceImage('Quiet premium specialist consultation room in Hong Kong, slate blue wall, bright white furniture, medical records on desk, soft cool daylight, photorealistic high end healthcare interior'),
         subtitle: '专科需求沟通 · 预约对接', format: '香港到院 · 咨询服务',
-        desc: '专科咨询预约对接示例。预约前确认就诊需求、病历材料、服务范围与收费；诊断、治疗及转诊决定由执业医生作出。',
+        desc: '提供专科咨询预约对接服务。预约前确认就诊需求、病历材料、服务范围与收费；诊断、治疗及转诊决定由执业医生作出。',
         highlights: ['病历资料准备清单', '专科预约沟通', '确认费用与服务边界']
     }
 ];
@@ -135,7 +135,7 @@ function filterMallProducts(category) {
     document.querySelectorAll('[data-mall-filter]').forEach(button => {
         const active = button.dataset.mallFilter === currentMallFilter;
         button.setAttribute('aria-pressed', String(active));
-        button.className = `px-4 py-2 rounded-full text-xs border font-bold ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}`;
+        button.className = `px-4 py-2 rounded-full text-xs border font-bold ${active ? 'bg-slate-900 text-amber-300 border-slate-900' : 'bg-white text-slate-600 border-slate-200'}`;
     });
     renderMallProducts();
 }
@@ -143,9 +143,9 @@ function filterMallProducts(category) {
 function renderTeacherCards() {
     document.getElementById('teacher-avatar-cards').innerHTML = Object.entries(TEACHER_AVATARS).map(([key, teacher]) => `
         <button onclick="openTeacherChat('${key}')" class="teacher-card text-left">
-            <img src="${teacher.image}" alt="${teacher.name}${teacher.hasPhoto ? '照片形象' : 'AI 分身概念形象'}">
+            <img src="${teacher.image}" alt="${teacher.name}${teacher.hasPhoto ? '照片形象' : 'AI 导师概念形象'}">
             <span class="teacher-card-shade"></span>
-            <span class="teacher-card-tag">AI 分身</span>
+            <span class="teacher-card-tag">专属 AI</span>
             <span class="teacher-card-copy">
                 <strong>${teacher.name}</strong>
                 <span>${teacher.focus}</span>
@@ -156,6 +156,7 @@ function renderTeacherCards() {
 
 let currentTeacher = 'mudi';
 const teacherConversations = { mudi: [], tao: [] };
+let teacherPromptsExpanded = false;
 let voiceMessagesPending = false;
 const modalFocus = {};
 function openExperienceModal(id) {
@@ -178,19 +179,25 @@ function toggleAiChat() {
     else closeExperienceModal('ai-chat-modal');
 }
 const customerServiceMessages = [];
-function toggleCustomerService() {
+function toggleCustomerService(orderContext = null) {
     const modal = document.getElementById('customer-service-modal');
-    if (!modal.classList.contains('hidden')) {
+    const hasOrderContext = Boolean(orderContext && typeof orderContext === 'object' && orderContext.id);
+    if (!modal.classList.contains('hidden') && !hasOrderContext) {
         closeExperienceModal(modal.id);
         return;
+    }
+    if (hasOrderContext) {
+        const summary = `咨询订单：${orderContext.title}（订单号：${orderContext.id}，状态：${orderContext.status || '处理中'}）`;
+        const reply = `已定位到您的订单「${orderContext.title}」（${orderContext.id}），专属商务经理将优先为您核实并跟进处理。您也可以补充具体诉求。`;
+        customerServiceMessages.push({ role: 'user', text: summary }, { role: 'assistant', text: reply });
     }
     const box = document.getElementById('customer-service-box');
     box.replaceChildren();
     appendCustomerServiceMessage('assistant', PHASE >= 3
         ? '您好！这里是陶笛汇专属客服。您可以咨询活动报名、订单售后、会员与五富徽章，或联系商务经理。'
-        : '您好！这里是陶笛汇专属客服。活动报名与服务问题可联系商务经理；智能问答将在第三期开放。当前为联系入口演示，尚未连接人工服务。');
+        : '您好！这里是陶笛汇专属客服。关于活动报名与行程安排，欢迎随时联系您的专属商务经理。');
     customerServiceMessages.forEach(message => appendCustomerServiceMessage(message.role, message.text));
-    openExperienceModal(modal.id);
+    if (modal.classList.contains('hidden')) openExperienceModal(modal.id);
 }
 function appendCustomerServiceMessage(role, text) {
     const box = document.getElementById('customer-service-box');
@@ -198,7 +205,7 @@ function appendCustomerServiceMessage(role, text) {
     bubble.className = `teacher-message ${role === 'user' ? 'user' : 'assistant'}`;
     const label = document.createElement('span');
     label.className = 'teacher-message-label';
-    label.textContent = role === 'user' ? '你' : '陶笛汇专属客服';
+    label.textContent = role === 'user' ? '我' : '陶笛汇专属客服';
     const content = document.createElement('p');
     content.textContent = text;
     bubble.append(label, content);
@@ -211,34 +218,75 @@ function sendCustomerServiceMessage(question = '') {
     const text = (question || input.value).trim().slice(0, 1000);
     if (!text) return;
     input.value = '';
-    let reply = '已收到您的咨询。当前为客服原型演示，正式 APP 将接入客服与专属商务经理服务。';
+    let reply = '已收到您的咨询，专属商务经理将尽快为您跟进。';
     if (/会员|徽章|勋章|财富值/.test(text)) {
         reply = '会员等级看线上与线下累计消费，五富徽章按各类服务独立累计，两者是不同体系。您可在“我的”查看相应记录与权益；具体开放范围以当前期次为准。';
     } else if (/订单|退款|售后|改期/.test(text)) {
-        reply = '请到“我的”查看订单与支付记录。售后退款在第三期开放，活动改期及转让以订单可用操作为准；这里的支付与售后均为原型演示。';
+        reply = '您可在「我的 - 全部订单」中查看订单与申请售后，活动改期及转让以订单可用操作为准。';
     } else if (/活动|报名|游学/.test(text)) {
-        reply = '在“活动”选择场次，确认时间、地点与费用后填写报名信息。模拟支付完成后，订单和行程会同步到“我的”。';
+        reply = '在「活动」选择场次，确认时间、地点与费用后填写报名信息。完成支付后，订单与行程将同步至「我的」。';
     } else if (/直播|回放/.test(text)) {
-        reply = '直播与精选回放都在首页，点击“查看更多”进入全部回放。';
+        reply = '直播与精选回放都在「直播」页（首页），点击“查看更多”进入全部回放。';
     }
     [{ role: 'user', text }, { role: 'assistant', text: reply }].forEach(message => {
         customerServiceMessages.push(message);
         appendCustomerServiceMessage(message.role, message.text);
     });
 }
+let lastManagerNotifyAt = 0;
+function refreshCustomerServiceView() {
+    const modal = document.getElementById('customer-service-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    const box = document.getElementById('customer-service-box');
+    if (!box) return;
+    box.replaceChildren();
+    appendCustomerServiceMessage('assistant', PHASE >= 3
+        ? '您好！这里是陶笛汇专属客服。您可以咨询活动报名、订单售后、会员与五富徽章，或联系商务经理。'
+        : '您好！这里是陶笛汇专属客服。关于活动报名与行程安排，欢迎随时联系您的专属商务经理。');
+    customerServiceMessages.forEach(message => appendCustomerServiceMessage(message.role, message.text));
+}
 function contactCustomerManager() {
-    const message = { role: 'assistant', text: '当前是客服演示，尚未连接真实人工客服；正式 APP 将由专属商务经理承接咨询。' };
-    customerServiceMessages.push(message);
-    appendCustomerServiceMessage(message.role, message.text);
+    if (Date.now() - lastManagerNotifyAt < 60000) {
+        if (typeof showToast === 'function') showToast('您的回访申请已受理，商务经理正在联系您，请勿重复提交');
+        return;
+    }
+    lastManagerNotifyAt = Date.now();
+    const masked = typeof maskPhone === 'function' ? maskPhone(appState.currentUser?.account?.phone || '') : '';
+    const replyText = masked
+        ? `已为您通知专属商务经理（王经理），预计 15 分钟内致电 ${masked} 或站内留言回复您。`
+        : '已为您通知专属商务经理（王经理），预计 15 分钟内致电或留言回复您。';
+    const userMsg = { role: 'user', text: '申请联系专属商务经理' };
+    const assistantMsg = { role: 'assistant', text: replyText };
+    customerServiceMessages.push(userMsg, assistantMsg);
+    appendCustomerServiceMessage(userMsg.role, userMsg.text);
+    appendCustomerServiceMessage(assistantMsg.role, assistantMsg.text);
+    if (typeof appState !== 'undefined' && appState.currentUser?.notificationPrefs?.manager !== false && Array.isArray(appState.notifications)) {
+        appState.notifications.unshift({
+            id: `nt-${Date.now()}`,
+            title: '专属商务经理回访已受理',
+            desc: replyText,
+            time: '刚刚',
+            unread: true,
+            type: 'order',
+            target: { page: 'order', tab: 'activity' }
+        });
+        if (typeof updateUnreadDot === 'function') updateUnreadDot();
+        if (typeof renderNotifications === 'function') renderNotifications();
+    }
 }
 function openTeacherChat(key = 'mudi', question = '') {
     if (PHASE < 3) return;
+    const targetKey = TEACHER_AVATARS[key] ? key : 'mudi';
+    if (targetKey !== currentTeacher) {
+        const input = document.getElementById('chat-input');
+        if (input) input.value = '';
+    }
     callReadyToFinish = false;
     callTranscript = '';
     stopVoiceRecognition();
     stopTeacherVoice();
     setTeacherMode('text');
-    currentTeacher = TEACHER_AVATARS[key] ? key : 'mudi';
+    currentTeacher = targetKey;
     renderTeacherChat();
     openExperienceModal('ai-chat-modal');
     if (question) quickAsk(question);
@@ -260,9 +308,9 @@ function switchTeacher(key) {
 }
 function renderTeacherChat() {
     const teacher = TEACHER_AVATARS[currentTeacher];
-    document.getElementById('teacher-chat-name').textContent = `${teacher.name} · AI 分身`;
+    document.getElementById('teacher-chat-name').textContent = `${teacher.name} · AI 导师`;
     const pageTitle = document.getElementById('app-page-title-ai-chat-modal');
-    if (pageTitle) pageTitle.textContent = `${teacher.name} · AI 分身`;
+    if (pageTitle) pageTitle.textContent = `${teacher.name} · AI 导师`;
     document.getElementById('teacher-chat-focus').textContent = teacher.focus;
     updateTeacherPortrait();
     setVoiceStatus('');
@@ -277,7 +325,26 @@ function renderTeacherChat() {
     teacherConversations[currentTeacher].forEach(message => appendTeacherMessage(message.role, message.text));
     document.getElementById('teacher-chat-prompts').innerHTML = teacher.prompts.map((question, index) =>
         `<button onclick="quickAsk(TEACHER_AVATARS[currentTeacher].prompts[${index}])">${question}</button>`).join('');
+    teacherPromptsExpanded = false;
+    syncTeacherPromptsVisibility();
     updateCallCaption();
+}
+function syncTeacherPromptsVisibility() {
+    const prompts = document.getElementById('teacher-chat-prompts');
+    const toggle = document.getElementById('teacher-prompts-toggle');
+    if (!prompts || !toggle) return;
+    const hasMessages = teacherConversations[currentTeacher].length > 0;
+    const showPrompts = !hasMessages || teacherPromptsExpanded;
+    prompts.hidden = !showPrompts;
+    toggle.hidden = !hasMessages;
+    toggle.setAttribute('aria-expanded', String(showPrompts));
+    toggle.innerHTML = showPrompts
+        ? '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i><span>收起快捷问</span>'
+        : '<i class="fa-regular fa-lightbulb" aria-hidden="true"></i><span>快捷问</span>';
+}
+function toggleTeacherPrompts() {
+    teacherPromptsExpanded = !teacherPromptsExpanded;
+    syncTeacherPromptsVisibility();
 }
 function updateTeacherPortrait() {
     const teacher = TEACHER_AVATARS[currentTeacher];
@@ -296,7 +363,7 @@ function appendTeacherMessage(role, text) {
     bubble.className = `teacher-message ${role === 'user' ? 'user' : 'assistant'}`;
     const label = document.createElement('span');
     label.className = 'teacher-message-label';
-    label.textContent = role === 'user' ? '你' : `${TEACHER_AVATARS[currentTeacher].name} AI`;
+    label.textContent = role === 'user' ? '我' : `${TEACHER_AVATARS[currentTeacher].name} AI`;
     const content = document.createElement('p');
     content.textContent = text;
     bubble.append(label, content);
@@ -361,7 +428,7 @@ function readTeacherMessage(text, button) {
     speakTeacherText(text, button);
 }
 
-/* 当前为本地规则演示，不调用老师知识库，也不模拟真实个人观点。 */
+/*  */
 function buildTeacherReply(text, key, history) {
     const previous = [...history].reverse().find(message => message.role === 'user' && message.text !== text);
     const context = /继续|具体|展开|为什么|下一步/.test(text) && previous ? `${previous.text} ${text}` : text;
@@ -370,7 +437,7 @@ function buildTeacherReply(text, key, history) {
         const report = getSavedAssessment();
         if (!report) return `${opening}可以先到“我的”完成 AI 五富评估，找出最需要补齐的方向。`;
         const gap = getAssessmentPriorities(report.answers)[0];
-        return `${opening}你的自评中，可以优先${gap.score >= 75 ? '复核' : '关注'}“${gap.name}”。${gap.action}这份结果只反映自评答案，不是投资适当性结论，也不会改变会员徽章。`;
+        return `${opening}您的自评中，可以优先${gap.score >= 75 ? '复核' : '关注'}“${gap.name}”。${gap.action}这份结果只反映自评答案，不是投资适当性结论，也不会改变会员徽章。`;
     }
     if (/益生菌|鱼油|保健|营养/.test(context)) {
         return `${opening}选营养补充品先看成分、剂量、储存条件与自己的用药情况，不把它当作药物。益生菌要核对具体菌株，鱼油要关注过敏及抗凝药物提示。有疾病或用药史，先问执业医生；严选中的商品可以查看配料核对要点。`;
@@ -383,17 +450,17 @@ function buildTeacherReply(text, key, history) {
     }
     if (/家族|传承|信托|家办/.test(context)) {
         return key === 'tao'
-            ? '先列家庭成员、资产归属和现有保障，再明确传承对象及分配意愿。之后请律师、税务顾问核对身份、持有结构与当地规则。信托不是通用的风险隔离保证，具体效力取决于法律与实际安排。你最关心的是传承意愿，还是资产归属？'
-            : '从长期家庭目标倒推安排：经营现金流、家庭保障与传承资金各自承担什么任务？先分清三者，再讨论跨地区和代际配置。涉及信托或税务时，交给专业人士核对具体实施。你准备先梳理哪一部分？';
+            ? '先列家庭成员、资产归属和现有保障，再明确传承对象及分配意愿。之后请律师、税务顾问核对身份、持有结构与当地规则。信托不是通用的风险隔离保证，具体效力取决于法律与实际安排。您最关心的是传承意愿，还是资产归属？'
+            : '从长期家庭目标倒推安排：经营现金流、家庭保障与传承资金各自承担什么任务？先分清三者，再讨论跨地区和代际配置。涉及信托或税务时，交给专业人士核对具体实施。您准备先梳理哪一部分？';
     }
-    if (/股票|港美|收益|配置|资产|趋势|现金流/.test(context)) {
+    if (/股票|港美|美股|港股|期权|对冲|收益|配置|资产|趋势|现金流/.test(context)) {
         return key === 'mudi'
-            ? '看全球配置，先看家庭支出的币种、未来三年的现金需求和可接受损失。将应急资金与长期资金分开，再比较不同地区、资产和行业的集中度。不要用预测点位代替配置纪律，也不承诺收益。你希望先保留流动性，还是讨论长期配置？'
+            ? '看全球配置，先看家庭支出的币种、未来三年的现金需求和可接受损失。将应急资金与长期资金分开，再比较不同地区、资产和行业的集中度。不要用预测点位代替配置纪律，也不承诺收益。您希望先保留流动性，还是讨论长期配置？'
             : '先确定家庭负债、应急储备与保障缺口，再讨论资产配置。把预计使用时间和支出币种逐项写下来，有助于判断哪些资金不适合承担波动。具体投资选择需结合风险承受能力，由合资格顾问确认。';
     }
     if (/直播|回放|录播/.test(context)) return '直播和回放都在首页；点击“精选回放”的“查看更多”即可进入完整回放页，没有独立录播频道。';
-    if (/活动|报名|游学/.test(context)) return '可以在“活动”查看时间、地点与费用，再填写报名信息。支付为原型模拟，完成后会同步订单记录和我的行程。';
-    return `${opening}你提到“${text.slice(0, 100)}”。当前是对话演示，我还没有接入老师的授权演讲知识库。可以继续聊家庭资产配置、传承规划或健康保障；复杂问题应交给相应的专业人士确认。`;
+    if (/活动|报名|游学/.test(context)) return '您可在「活动」查看时间、地点与费用，填写报名信息并完成支付后，订单与行程将自动同步至「我的」。';
+    return `${opening}关于您提到的「${text.slice(0, 100)}」，我们可以从家庭资产配置、健康保障或传承规划的角度进一步交流；涉及具体落地方案建议结合持牌顾问评估。`;
 }
 function handleChatKeyPress(event) {
     if (event.key === 'Enter' && !event.isComposing) {
@@ -415,12 +482,32 @@ function sendMessage(readAloud = false) {
     const reply = buildTeacherReply(text, currentTeacher, history);
     history.push({ role: 'assistant', text: reply });
     appendTeacherMessage('assistant', reply);
+    teacherPromptsExpanded = false;
+    syncTeacherPromptsVisibility();
     updateCallCaption();
     if (readAloud && !voiceMuted) speakTeacherText(reply);
 }
 function quickAsk(question) {
     document.getElementById('chat-input').value = question;
     sendMessage();
+}
+let teacherCallInterval = null;
+let teacherCallStartedAt = 0;
+function stopTeacherCallTimer() {
+    clearInterval(teacherCallInterval);
+    teacherCallInterval = null;
+    teacherCallStartedAt = 0;
+    const timer = document.getElementById('teacher-call-timer');
+    if (timer) timer.textContent = '00:00';
+}
+function startTeacherCallTimer() {
+    stopTeacherCallTimer();
+    teacherCallStartedAt = Date.now();
+    teacherCallInterval = setInterval(() => {
+        const seconds = Math.floor((Date.now() - teacherCallStartedAt) / 1000);
+        const timer = document.getElementById('teacher-call-timer');
+        if (timer) timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }, 1000);
 }
 let teacherMode = 'text';
 let voiceMuted = false;
@@ -431,8 +518,13 @@ let teacherSpeaking = false;
 let activeReadButton = null;
 let callReadyToFinish = false;
 let callTranscript = '';
-function setVoiceStatus(text) {
-    ['teacher-voice-status', 'teacher-call-status'].forEach(id => {
+function setVoiceStatus(text, target = 'active') {
+    const ids = target === 'all'
+        ? ['teacher-voice-status', 'teacher-call-status']
+        : target === 'voice' || (target === 'active' && teacherMode === 'voice')
+            ? ['teacher-call-status']
+            : ['teacher-voice-status'];
+    ids.forEach(id => {
         const element = document.getElementById(id);
         if (element) element.textContent = text;
     });
@@ -441,7 +533,7 @@ function updateCallCaption() {
     const history = teacherConversations[currentTeacher];
     const user = [...history].reverse().find(message => message.role === 'user');
     const reply = [...history].reverse().find(message => message.role === 'assistant');
-    document.getElementById('teacher-call-question').textContent = user ? `你：${user.text}` : '';
+    document.getElementById('teacher-call-question').textContent = user ? `我：${user.text}` : '';
     document.getElementById('teacher-call-caption').textContent = reply?.text || '';
 }
 function setTeacherMode(mode) {
@@ -466,10 +558,11 @@ function startTeacherCall() {
     openAppPage('teacher-call-page');
     document.getElementById('teacher-call-question').textContent = '';
     document.getElementById('teacher-call-caption').textContent = '';
-    setVoiceStatus('');
+    setVoiceStatus('已接通 · 点击说话');
     document.getElementById('teacher-call-mic').focus({ preventScroll: true });
 }
 function endTeacherCall() {
+    stopTeacherCallTimer();
     callReadyToFinish = false;
     callTranscript = '';
     stopVoiceRecognition();
@@ -502,26 +595,37 @@ function toggleTeacherCallInput() {
     if (callReadyToFinish) {
         callReadyToFinish = false;
         stopVoiceRecognition();
-        if (callTranscript.trim()) {
-            const text = callTranscript.trim().slice(0, 1000);
-            teacherConversations[currentTeacher].push({ role: 'user', text });
-            appendTeacherMessage('user', text);
-            document.getElementById('teacher-call-question').textContent = `你：${text}`;
-        } else {
+        const text = callTranscript.trim().slice(0, 1000);
+        if (!text) {
             document.getElementById('teacher-call-question').textContent = '';
+            setListeningUI(false);
+            setVoiceStatus('未识别到语音内容，请重新点击说话或切回打字。', 'voice');
+            return;
         }
-        playTeacherReply();
+        teacherConversations[currentTeacher].push({ role: 'user', text });
+        appendTeacherMessage('user', text);
+        document.getElementById('teacher-call-question').textContent = `我：${text}`;
+        playTeacherReply(text);
         return;
     }
     stopTeacherVoice();
-    callReadyToFinish = true;
+    callReadyToFinish = false;
     callTranscript = '';
     toggleVoiceInput();
-    setListeningUI(Boolean(recognition));
-    if (!recognition) setVoiceStatus('当前无法识别语音，请改用打字。');
+    if (!recognition) {
+        callReadyToFinish = false;
+        setListeningUI(false);
+    }
 }
-function playTeacherReply() {
+function playTeacherReply(explicitQuestion = '') {
     if (PHASE < 3 || teacherMode !== 'voice') return;
+    const question = (explicitQuestion || callTranscript).trim();
+    if (!question) {
+        callReadyToFinish = false;
+        setListeningUI(false);
+        setVoiceStatus('未识别到语音内容，请点击说话重试。', 'voice');
+        return;
+    }
     callReadyToFinish = false;
     stopVoiceRecognition();
     stopTeacherVoice();
@@ -529,10 +633,11 @@ function playTeacherReply() {
     const teacher = TEACHER_AVATARS[currentTeacher];
     const session = speechSequence;
     const history = teacherConversations[currentTeacher];
-    const question = callTranscript.trim() || teacher.prompts[0];
     const reply = buildTeacherReply(question, currentTeacher, history);
+    callTranscript = '';
     history.push({ role: 'assistant', text: reply });
     appendTeacherMessage('assistant', reply);
+    if (typeof syncTeacherPromptsVisibility === 'function') syncTeacherPromptsVisibility();
     voiceMessagesPending = true;
     audio.src = teacher.audio;
     audio.muted = voiceMuted;
@@ -542,14 +647,14 @@ function playTeacherReply() {
         if (session !== speechSequence) return;
         teacherSpeaking = true;
         teacherDialog().classList.add('speaking', 'original-playing');
-        setVoiceStatus('');
+        setVoiceStatus('正在回复');
     };
     audio.onended = () => {
         if (session !== speechSequence) return;
         teacherSpeaking = false;
         teacherDialog().classList.remove('speaking', 'original-playing');
-        document.getElementById('teacher-call-badge').textContent = '语音通话';
-        setVoiceStatus('');
+        document.getElementById('teacher-call-badge').textContent = '已接通';
+        setVoiceStatus('已接通 · 点击说话');
     };
     const unavailable = () => {
         if (session !== speechSequence) return;
@@ -559,7 +664,7 @@ function playTeacherReply() {
         setVoiceStatus('回复暂时无法播放，请重试。');
     };
     audio.onerror = unavailable;
-    setVoiceStatus('加载中…');
+    setVoiceStatus('正在回复');
     try { audio.play()?.catch(unavailable); } catch (_) { unavailable(); }
 }
 function stopVoiceRecognition() {
@@ -595,8 +700,9 @@ function toggleVoiceInput() {
     const existingText = document.getElementById('chat-input').value.trim();
     active.onstart = () => {
         if (session !== recognitionSequence) return;
+        if (mode === 'voice') callReadyToFinish = true;
         setListeningUI(true);
-        setVoiceStatus('正在聆听…');
+        setVoiceStatus('正在聆听…', mode);
     };
     active.onresult = event => {
         if (session !== recognitionSequence || currentTeacher !== key) return;
@@ -610,12 +716,13 @@ function toggleVoiceInput() {
         if (mode === 'text') document.getElementById('chat-input').value = (existingText + transcript).slice(0, 1000);
         else {
             callTranscript = transcript;
-            document.getElementById('teacher-call-question').textContent = `你：${transcript}`;
+            document.getElementById('teacher-call-question').textContent = `我：${transcript}`;
         }
     };
     active.onerror = event => {
         if (session !== recognitionSequence) return;
         failed = true;
+        if (mode === 'voice') callReadyToFinish = false;
         const errors = {
             'not-allowed': '麦克风权限未开启，请在浏览器设置中允许，或切回打字。',
             'service-not-allowed': '语音识别服务不可用，请切回打字。',
@@ -624,29 +731,41 @@ function toggleVoiceInput() {
             network: '语音识别网络不可用，请检查网络或切回打字。',
             aborted: '已停止语音输入。'
         };
-        setVoiceStatus(errors[event.error] || '语音识别暂不可用，请改用打字。');
+        setVoiceStatus(errors[event.error] || '语音识别暂不可用，请改用打字。', mode);
         recognition = null;
         setListeningUI(false);
     };
     active.onend = () => {
         if (session !== recognitionSequence || currentTeacher !== key) return;
         recognition = null;
-        setListeningUI(false);
-        if (failed) return;
+        if (failed) {
+            setListeningUI(false);
+            return;
+        }
         if (mode === 'voice') {
-            setVoiceStatus('');
+            if (callTranscript.trim()) {
+                callReadyToFinish = true;
+                setListeningUI(false);
+                setVoiceStatus('识别已暂停，点击「说完了」发送', 'voice');
+            } else {
+                callReadyToFinish = false;
+                setListeningUI(false);
+                setVoiceStatus('未识别到语音，请点击说话重试。', 'voice');
+            }
             return;
         }
+        setListeningUI(false);
         if (!finalText.trim()) {
-            setVoiceStatus('没有识别到完整语句，请重试或切回打字。');
+            setVoiceStatus('没有识别到完整语句，请重试或切回打字。', 'text');
             return;
         }
-        setVoiceStatus('');
+        setVoiceStatus('', 'text');
         document.getElementById('chat-input').focus({ preventScroll: true });
     };
     try { active.start(); } catch (_) {
+        callReadyToFinish = false;
         stopVoiceRecognition();
-        setVoiceStatus('无法启动麦克风，请重试或继续打字。');
+        setVoiceStatus('无法启动麦克风，请重试或继续打字。', mode);
     }
 }
 function stopTeacherVoice() {
@@ -700,21 +819,29 @@ function speakTeacherText(text, button = null) {
 }
 
 const WEALTH_DIMENSIONS = [
-    { name: '香港保险', question: '家庭保障与香港保险，你准备到哪一步？', options: ['尚未梳理保障缺口', '已有保单，尚未定期复核', '已核对保障与长期缴费安排'], action: '先整理已有保单、保障对象与预算，再与持牌顾问复核缺口。' },
-    { name: '港美股', question: '港美股配置，你的风险与现金流安排如何？', options: ['尚未确定资金使用期限', '有配置，但缺少集中度复核', '已明确资金期限与风险纪律'], action: '先分开应急资金和长期资金，再核对行业集中度及币种风险。' },
+    { name: '香港保险', question: '家庭保障与香港保险，您准备到哪一步？', options: ['尚未梳理保障缺口', '已有保单，尚未定期复核', '已核对保障与长期缴费安排'], action: '先整理已有保单、保障对象与预算，再与持牌顾问复核缺口。' },
+    { name: '港美股', question: '港美股配置，您的风险与现金流安排如何？', options: ['尚未确定资金使用期限', '有配置，但缺少集中度复核', '已明确资金期限与风险纪律'], action: '先分开应急资金和长期资金，再核对行业集中度及币种风险。' },
     { name: '高端医疗', question: '家人的健康保障与就医路径准备如何？', options: ['尚未形成健康与就医计划', '定期体检，但转诊路径不清晰', '已有体检计划与就医衔接安排'], action: '整理家族病史、保障与体检记录，向医生确认检查及转诊需求。' },
     { name: '全球房产', question: '全球房产的持有与退出安排清晰吗？', options: ['尚未梳理持有或配置需求', '已持有或关注，但成本不完整', '已核对成本、归属及退出路径'], action: '核对持有成本、所在地税费和流动性，不以名义租金判断回报。' },
-    { name: '家族办公室', question: '家族治理与传承，你规划到哪一步？', options: ['尚未明确资产归属与传承意愿', '已有初步计划，待专业复核', '已梳理归属、意愿与专业支持'], action: '先明确家庭成员、资产归属和传承意愿，再请律师及税务顾问核对。' }
+    { name: '家族办公室', question: '家族治理与传承，您规划到哪一步？', options: ['尚未明确资产归属与传承意愿', '已有初步计划，待专业复核', '已梳理归属、意愿与专业支持'], action: '先明确家庭成员、资产归属和传承意愿，再请律师及税务顾问核对。' }
 ];
 const ASSESSMENT_SCORES = [20, 55, 85];
 const ASSESSMENT_STORAGE_KEY = 'tdh-five-wealth-assessment-v1';
+let assessmentPhoneKey = null;
+function assessmentStorageKey() {
+    if (assessmentPhoneKey === null && typeof appState !== 'undefined' && appState.currentUser?.loggedIn) {
+        assessmentPhoneKey = String(appState.currentUser.account?.phone || '').replace(/[\s()-]/g, '') || 'default';
+    }
+    const phone = assessmentPhoneKey ?? (appState.currentUser.loggedIn ? appState.currentUser.account.phone : '');
+    return ASSESSMENT_STORAGE_KEY + ':' + (String(phone || '').replace(/[\s()-]/g, '') || 'default');
+}
 let assessmentStep = 0;
 let assessmentDraft = Array(5).fill(null);
 let memoryAssessment = null;
 function getSavedAssessment() {
     if (memoryAssessment) return memoryAssessment;
     try {
-        const stored = JSON.parse(localStorage.getItem(ASSESSMENT_STORAGE_KEY));
+        const stored = JSON.parse(localStorage.getItem(assessmentStorageKey()));
         if (stored?.version === 1 && typeof stored.date === 'string' && /^[\d/.-]{6,20}$/.test(stored.date) &&
             stored.answers?.length === 5 && stored.answers.every(answer => Number.isInteger(answer) && answer >= 0 && answer <= 2)) return stored;
     } catch (_) { /* 禁用本地存储时仍可完成本次评估。 */ }
@@ -775,9 +902,10 @@ function nextAssessmentStep() {
     if (assessmentStep < 4) goAssessmentStep(assessmentStep + 1);
     else {
         memoryAssessment = { version: 1, answers: [...assessmentDraft], date: new Date().toLocaleDateString('zh-CN') };
-        try { localStorage.setItem(ASSESSMENT_STORAGE_KEY, JSON.stringify(memoryAssessment)); } catch (_) {}
+        try { localStorage.setItem(assessmentStorageKey(), JSON.stringify(memoryAssessment)); } catch (_) {}
         renderAssessmentReport(memoryAssessment);
         updateAssessmentEntry();
+        if (typeof syncSettingsCacheDisplay === 'function') syncSettingsCacheDisplay();
     }
 }
 function assessmentRadar(answers) {
@@ -803,16 +931,16 @@ function renderAssessmentReport(report) {
     const score = Math.round(report.answers.reduce((sum, answer) => sum + ASSESSMENT_SCORES[answer], 0) / 5);
     document.getElementById('wealth-assessment-content').innerHTML = `
         <div class="assessment-eyebrow">五富配置准备度 · ${report.date}</div>
-        <div class="assessment-score"><strong>${score}</strong><span>/ 100 · 自评</span></div>
+        <div class="assessment-score"><strong>${score}</strong> <span>/ 100 · 自评</span></div>
         <p class="assessment-report-title">${score >= 75 ? '规划已较清晰，继续定期复核' : score >= 45 ? '已有基础，补齐关键安排' : '从家庭需求开始梳理'}</p>
         <div class="assessment-radar">${assessmentRadar(report.answers)}</div>
         <h3 class="assessment-next-title">优先关注</h3>
         ${priorities.slice(0, 2).map(dimension => `<div class="assessment-priority"><strong>${dimension.name}</strong><p>${dimension.action}</p></div>`).join('')}
         <div class="assessment-actions">
             <button onclick="startWealthAssessment()">重新评估</button>
-            <button class="primary" onclick="consultAssessment()">咨询 AI 分身</button>
+            <button class="primary" onclick="consultAssessment()">咨询 AI 导师</button>
         </div>
-        <p class="assessment-footnote">本地自评演示；与会员徽章无关，不构成投资、税务或医疗建议。</p>`;
+        <p class="assessment-footnote">评估结果仅供家庭规划参考，与会员徽章独立计算，不构成投资、税务或医疗建议。</p>`;
     pinAssessmentActions();
 }
 function consultAssessment() {
@@ -820,7 +948,11 @@ function consultAssessment() {
 }
 function updateAssessmentEntry() {
     const report = getSavedAssessment();
-    if (!report) return;
+    if (!report) {
+        const entry = document.getElementById('ai-assessment-entry-summary');
+        if (entry) entry.textContent = '1 分钟自评五大维度，获取专属规划建议';
+        return;
+    }
     const score = Math.round(report.answers.reduce((sum, answer) => sum + ASSESSMENT_SCORES[answer], 0) / 5);
     document.getElementById('ai-assessment-entry-summary').textContent = `配置准备度 ${score} · 查看评估`;
 }
@@ -866,31 +998,34 @@ document.addEventListener('DOMContentLoaded', () => {
                     <input id="customer-service-input" maxlength="1000" autocomplete="off" placeholder="输入您的疑问…">
                     <button type="submit">发送</button>
                 </form>
-                <p class="customer-service-note">客服原型演示，尚未连接真实人工服务。</p>
+                <p class="customer-service-note">服务时间：工作日 09:00-21:00 · 专属商务经理一对一跟进</p>
             </section>
         </div>
         <div data-ph="3" id="ai-chat-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-chat-name" class="experience-overlay hidden">
             <section class="experience-dialog teacher-dialog">
                 <header class="experience-modal-header">
-                    <h2 id="teacher-chat-name">老师 AI 分身</h2>
+                    <h2 id="teacher-chat-name">专属 AI 导师</h2>
                     <button onclick="closeExperienceModal('ai-chat-modal')" aria-label="关闭 AI 对话"><i class="fa-solid fa-xmark"></i></button>
                 </header>
-                <div class="teacher-switch" role="tablist" aria-label="选择老师 AI 分身">
+                <div class="teacher-switch" role="tablist" aria-label="选择专属 AI 导师">
                     <button role="tab" data-teacher="mudi" onclick="switchTeacher('mudi')">王牧笛老师</button>
                     <button role="tab" data-teacher="tao" onclick="switchTeacher('tao')">陶矜老师</button>
                 </div>
                 <div id="teacher-text-panel" class="teacher-text-panel">
                 <div id="teacher-chat-portrait" class="teacher-portrait">
-                    <img id="teacher-chat-avatar" alt="AI 分身概念形象">
-                    <div><p id="teacher-chat-focus"></p><span id="teacher-portrait-source">AI 分身形象</span>
+                    <img id="teacher-chat-avatar" alt="AI 导师形象">
+                    <div><p id="teacher-chat-focus"></p><span id="teacher-portrait-source">AI 导师形象</span>
                     </div>
-                    <button class="teacher-portrait-call" onclick="startTeacherCall()"><i class="fa-solid fa-headphones"></i> 语音对话</button>
+                    <button class="teacher-portrait-call" onclick="startTeacherCall()" title="实时语音通话" aria-label="实时语音通话"><i class="fa-solid fa-headphones"></i> 语音通话</button>
                     <div class="teacher-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                 </div>
                 <div id="chat-box" class="teacher-chat-box" role="log" aria-live="polite" aria-label="AI 对话记录"></div>
+                <div class="teacher-prompts-bar">
+                    <button id="teacher-prompts-toggle" type="button" class="teacher-prompts-toggle" onclick="toggleTeacherPrompts()" aria-expanded="false" hidden><i class="fa-regular fa-lightbulb" aria-hidden="true"></i><span>快捷问</span></button>
+                </div>
                 <div id="teacher-chat-prompts" class="teacher-prompts"></div>
                 <form class="teacher-input" onsubmit="event.preventDefault(); sendMessage()">
-                    <button id="teacher-input-mic" class="teacher-input-mic" type="button" onclick="toggleVoiceInput()" aria-label="开始语音输入" aria-pressed="false"><i class="fa-solid fa-microphone"></i></button>
+                    <button id="teacher-input-mic" class="teacher-input-mic" type="button" onclick="toggleVoiceInput()" title="语音转文字" aria-label="语音转文字" aria-pressed="false"><i class="fa-solid fa-microphone"></i></button>
                     <label class="sr-only" for="chat-input">输入问题</label>
                     <input id="chat-input" maxlength="1000" autocomplete="off" placeholder="输入问题…" onkeydown="handleChatKeyPress(event)">
                     <button type="submit">发送 <i class="fa-solid fa-arrow-up"></i></button>
@@ -899,11 +1034,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p id="teacher-voice-status" role="status"></p>
                 </div>
                 </div>
-                <section id="teacher-call-panel" class="teacher-call-panel" aria-label="老师分身语音对话" hidden>
+                <section id="teacher-call-panel" class="teacher-call-panel" aria-label="专属 AI 导师语音通话" hidden>
                     <div class="teacher-call-stage">
-                        <img id="teacher-call-avatar" alt="老师分身形象">
+                        <img id="teacher-call-avatar" alt="AI 导师形象">
                         <audio id="teacher-call-audio" preload="metadata"></audio>
                         <div class="teacher-call-shade"></div>
+                        <span id="teacher-call-timer" class="teacher-call-timer" aria-label="通话时长">00:00</span>
                         <span id="teacher-call-badge" class="teacher-call-badge">语音通话</span>
                         <div class="teacher-call-identity">
                             <h3 id="teacher-call-name"></h3>
@@ -946,16 +1082,23 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.append(callPage);
     callPage.addEventListener('app-page-enter', () => {
         setTeacherMode('voice');
-        setVoiceStatus('');
+        startTeacherCallTimer();
+        document.getElementById('teacher-call-badge').textContent = '已接通';
+        setVoiceStatus('已接通 · 点击说话', 'voice');
     });
     callPage.addEventListener('app-page-leave', () => {
+        stopTeacherCallTimer();
         callReadyToFinish = false;
+        callTranscript = '';
         stopVoiceRecognition();
         stopTeacherVoice();
+        setVoiceStatus('', 'all');
         if (!MobileNavigation.getRoute().pages.includes('teacher-call-page')) setTeacherMode('text');
     });
     updateAssessmentEntry();
     document.getElementById('ai-chat-modal').addEventListener('app-page-enter', () => {
+        setVoiceStatus('', 'text');
+        if (typeof syncTeacherPromptsVisibility === 'function') syncTeacherPromptsVisibility();
         if (!voiceMessagesPending) return;
         voiceMessagesPending = false;
         // Run after navigation restores the old position, so new call messages are visible.
@@ -975,6 +1118,48 @@ document.addEventListener('DOMContentLoaded', () => {
             stopTeacherVoice();
         }
     });
-    window.addEventListener('pagehide', () => { stopVoiceRecognition(); stopTeacherVoice(); });
+    window.addEventListener('beforeunload', stopTeacherCallTimer);
+    window.addEventListener('pagehide', () => { stopTeacherCallTimer(); stopVoiceRecognition(); stopTeacherVoice(); });
     MobileNavigation.registerPages();
 });
+
+if (typeof window !== 'undefined') window.resetAIExperienceState = function(phoneKey) {
+    stopVoiceRecognition(); stopTeacherVoice();
+    callReadyToFinish = false; callTranscript = ''; voiceMessagesPending = false;
+    lastManagerNotifyAt = 0;
+    voiceMuted = false;
+    const callAudio = document.getElementById('teacher-call-audio');
+    if (callAudio) callAudio.muted = false;
+    const speakerBtn = document.getElementById('teacher-call-speaker');
+    if (speakerBtn) {
+        speakerBtn.setAttribute('aria-pressed', 'false');
+        speakerBtn.setAttribute('aria-label', '静音');
+        speakerBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i><span>静音</span>';
+    }
+    Object.values(teacherConversations).forEach(history => history.length = 0);
+    customerServiceMessages.length = 0;
+    assessmentPhoneKey = String(phoneKey || '').replace(/[\s()-]/g, '') || 'default';
+    assessmentStep = 0; assessmentDraft = Array(5).fill(null); memoryAssessment = null;
+    ['chat-box','customer-service-box'].forEach(id => { const el = document.getElementById(id); if (el) el.replaceChildren(); });
+    ['chat-input','customer-service-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    updateAssessmentEntry();
+};
+if (typeof window !== 'undefined') window.getAIExperienceCacheBytes = function() {
+    try {
+        const key = assessmentStorageKey();
+        const raw = localStorage.getItem(key);
+        if (raw) return new Blob([raw]).size;
+    } catch (_) {}
+    return memoryAssessment ? new Blob([JSON.stringify(memoryAssessment)]).size : 0;
+};
+if (typeof window !== 'undefined') window.clearAIExperienceCache = function(onlyCurrentUser = true) {
+    try {
+        if (onlyCurrentUser) {
+            localStorage.removeItem(assessmentStorageKey());
+        } else {
+            Object.keys(localStorage).filter(key => key === ASSESSMENT_STORAGE_KEY || key.startsWith(ASSESSMENT_STORAGE_KEY + ':')).forEach(key => localStorage.removeItem(key));
+        }
+    } catch (_) {}
+    memoryAssessment = null; assessmentDraft = Array(5).fill(null); assessmentStep = 0;
+    updateAssessmentEntry();
+};

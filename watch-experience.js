@@ -57,12 +57,11 @@
         const teacherName = teacher === 'wang-mudi' ? '王牧笛' : '陶矜';
         el('live-modal-title').textContent = item.title;
         el('live-modal-speaker').textContent = `主讲：${item.speaker}`;
-        el('watch-kind').textContent = isLive ? '正在直播 · 模拟' : '直播回放';
-        el('watch-meta').textContent = isLive ? '讨论仅在本机演示' : `${item.publishText || ''} · 原课程 ${item.duration || '--:--'}`;
-        el('watch-status').textContent = isLive ? 'LIVE · 演示' : '回放 · 演示片段';
-        el('watch-demo-note').textContent = isLive
-            ? `使用${teacherName}老师素材循环模拟直播，非实时连线。`
-            : `${teacherName}老师演示片段，非本课程实录。`;
+        el('watch-kind').textContent = isLive ? '正在直播' : '直播回放';
+        el('watch-meta').textContent = isLive ? '实时互动' : `${item.publishText || ''} · 原课程 ${item.duration || '--:--'}`;
+        el('watch-status').textContent = isLive ? 'LIVE · 直播中' : '直播回放';
+        el('watch-demo-note').textContent = '';
+        el('watch-demo-note').hidden = true;
         const description = item.overview || item.desc || '';
         el('watch-description').textContent = description;
         el('watch-description').hidden = !description;
@@ -78,7 +77,7 @@
         el('watch-media-error').hidden = true;
         el('watch-comment-input').value = current.draft || '';
         el('watch-comments').replaceChildren();
-        appendComment('主持人', '欢迎进入陶笛汇直播间。讨论区为本地演示，欢迎留下你的问题。');
+        appendComment('主持人', '欢迎进入陶笛汇直播间。欢迎在讨论区留下你的问题。');
         current.comments.forEach(text => appendComment('我', text, true));
         syncLike();
         setTab(isLive ? 'main' : 'about');
@@ -108,6 +107,7 @@
     }
     window.WatchExperience = {
         open, setTab, togglePlayback,
+        reset() { leave(); sessions.clear(); current = null; const comments = el('watch-comments'); if (comments) comments.replaceChildren(); const input = el('watch-comment-input'); if (input) input.value = ''; const like = el('watch-like'); if (like) { like.setAttribute('aria-pressed', 'false'); like.querySelector('i').className = 'fa-regular fa-heart'; el('watch-like-count').textContent = '128'; } },
         toggleLike() { if (current) { current.liked = !current.liked; syncLike(); } },
         toggleMute() {
             video().muted = !video().muted;
@@ -125,7 +125,7 @@
             if (current?.mode !== 'live') return;
             const text = el('watch-comment-input').value.trim();
             if (!text) return;
-            if (current.comments.length >= 50) { showToast('本次演示最多发送 50 条讨论'); return; }
+            if (current.comments.length >= 50) { showToast('单场讨论最多发送 50 条留言'); return; }
             current.comments.push(text);
             appendComment('我', text, true);
             current.draft = '';

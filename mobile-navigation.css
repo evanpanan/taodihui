@@ -1,4 +1,10 @@
-html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
 body { background: #e9e5dd; }
 #mobile-app-shell {
     height: var(--app-height, 100dvh);
@@ -6,16 +12,50 @@ body { background: #e9e5dd; }
     width: 100%;
     max-width: 448px;
     padding-top: env(safe-area-inset-top);
+    -webkit-tap-highlight-color: transparent;
+}
+#mobile-app-shell button:focus:not(:focus-visible),
+#mobile-app-shell a:focus:not(:focus-visible) {
+    outline: none;
+}
+#mobile-app-shell button:focus-visible,
+#mobile-app-shell a:focus-visible {
+    outline: 2px solid #c9a35f;
+    outline-offset: 2px;
+}
+#app-header {
+    background: rgba(255, 253, 248, 0.9) !important;
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    border-bottom-color: rgba(180, 149, 92, 0.14) !important;
+    box-shadow: 0 1px 12px rgba(15, 23, 42, 0.04) !important;
 }
 #app-body { min-height: 0; padding-bottom: 20px; overscroll-behavior-y: contain; }
+#app-body > section:not(.hidden) {
+    animation: app-tab-fade 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 #app-tab-bar {
     position: relative;
     bottom: auto;
     flex-shrink: 0;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
+    background: rgba(255, 253, 248, 0.94) !important;
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    border-top-color: rgba(180, 149, 92, 0.16) !important;
 }
 .has-app-page > :not(.app-page):not(#toast):not(#login-gate) { visibility: hidden; }
-#toast { z-index: 100; max-width: calc(100vw - 32px); width: max-content; white-space: normal; }
+#toast {
+    z-index: 100;
+    max-width: calc(100vw - 32px);
+    width: max-content;
+    white-space: normal;
+    background: rgba(18, 24, 38, 0.92) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-color: rgba(203, 180, 127, 0.45) !important;
+    box-shadow: 0 14px 36px -8px rgba(7, 16, 31, 0.38) !important;
+}
 #login-gate > div { height: var(--app-height, 100dvh); min-height: 0; overflow-y: auto; }
 .app-page {
     position: absolute !important;
@@ -33,12 +73,19 @@ body { background: #e9e5dd; }
     overflow: hidden;
 }
 .app-page.hidden { display: none !important; }
+.app-page:not(.app-overlay).app-entering {
+    animation: app-page-slide 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 .app-page.app-overlay {
-    padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)) !important;
-    background: #101a2b99 !important;
-    backdrop-filter: blur(3px) !important;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) !important;
+    background: rgba(12, 18, 30, 0.50) !important;
+    backdrop-filter: blur(8px) saturate(1.1) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(1.1) !important;
     align-items: center !important;
     justify-content: center !important;
+}
+.app-page.app-overlay.app-entering {
+    animation: app-scrim-fade 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .app-overlay > .app-overlay-content {
     flex: 0 1 auto;
@@ -49,14 +96,164 @@ body { background: #e9e5dd; }
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: 18px;
+    border-radius: 22px;
     background: #fffdf8;
-    box-shadow: 0 22px 70px #07101f50;
+    border: 1px solid rgba(203, 180, 127, 0.45);
+    box-shadow: 0 26px 68px -14px rgba(7, 16, 31, 0.44), 0 8px 22px -6px rgba(7, 16, 31, 0.18);
     animation: none !important;
+}
+.app-page.app-overlay:not(.app-sheet).app-entering > .app-overlay-content {
+    animation: app-dialog-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+/* Floating secondary card sheets hovering over the blurred active screen */
+.app-page.app-sheet {
+    padding: max(46px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
+    background: rgba(12, 18, 30, 0.44) !important;
+    backdrop-filter: blur(9px) saturate(1.15) !important;
+    -webkit-backdrop-filter: blur(9px) saturate(1.15) !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+}
+.app-page.app-sheet.app-sheet-stacked {
+    background: rgba(12, 18, 30, 0.22) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.app-page.app-sheet > .app-overlay-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 428px;
+    max-height: min(85dvh, 720px);
+    overflow: hidden;
+    padding: 0 !important;
+    border-radius: 24px !important;
+    background: #faf8f3 !important;
+    border: 1px solid rgba(203, 180, 127, 0.46) !important;
+    box-shadow: 0 28px 68px -12px rgba(7, 16, 31, 0.42), 0 10px 24px -6px rgba(7, 16, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, filter 220ms ease;
+    transform-origin: center bottom;
+}
+.app-page.app-sheet.app-entering > .app-overlay-content {
+    animation: app-sheet-rise 270ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.app-page.app-sheet.app-sheet-underneath > .app-overlay-content {
+    transform: scale(0.952) translateY(-10px);
+    opacity: 0.72;
+    filter: brightness(0.96);
+    pointer-events: none;
+}
+.app-sheet-handle {
+    width: 36px;
+    height: 4px;
+    margin: 9px auto 2px;
+    border-radius: 999px;
+    background: rgba(129, 99, 50, 0.24);
+    flex-shrink: 0;
+}
+.app-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 18px 13px;
+    background: rgba(250, 248, 243, 0.94);
+    border-bottom: 1px solid rgba(180, 149, 92, 0.16);
+    flex-shrink: 0;
+}
+.app-sheet-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.app-sheet-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.app-sheet-title {
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 700;
+    color: #172235;
+    letter-spacing: 0.02em;
+}
+.app-sheet-subtitle {
+    font-size: 11px;
+    color: #7b6c54;
+    margin-top: 1px;
+}
+.app-sheet-icon-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    border-radius: 999px;
+    background: #efeae0;
+    color: #647084;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(180, 149, 92, 0.18);
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+    flex-shrink: 0;
+}
+.app-sheet-icon-btn:hover {
+    background: #e6dfd1;
+    color: #172235;
+}
+.app-sheet-icon-btn:active {
+    transform: scale(0.93);
+}
+.app-sheet-text-action {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #816332;
+    background: rgba(203, 180, 127, 0.16);
+    border: 1px solid rgba(203, 180, 127, 0.28);
+    white-space: nowrap;
+    transition: background-color 160ms ease, opacity 160ms ease;
+}
+.app-sheet-text-action:hover:not(:disabled) {
+    background: rgba(203, 180, 127, 0.26);
+}
+.app-sheet-text-action:disabled {
+    color: #b4aba0;
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+}
+.app-sheet-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 18px 20px;
+}
+.app-sheet .app-sheet-card {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(203, 180, 127, 0.28);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04);
+}
+.app-sheet .app-sheet-card.bg-amber-50\/40 {
+    background-color: #fffbf2 !important;
+    border-color: rgba(217, 175, 92, 0.55);
+}
+.app-overlay h2:focus,
+.app-overlay h3:focus,
+.app-overlay .app-overlay-content:focus {
+    outline: none;
 }
 #e-ticket-modal.app-overlay > .app-overlay-content { max-width: 330px; }
 .app-page.app-overlay .experience-modal-header { display: flex; }
-.app-overlay .app-overlay-dismiss { min-width: 44px; min-height: 44px; }
+.app-overlay .app-overlay-dismiss:not(.app-sheet-icon-btn) { min-width: 38px; min-height: 38px; }
 .app-overlay .teacher-reference-dialog { padding: 20px; }
 .app-overlay .teacher-reference-dialog audio { width: 100%; margin: 20px 0 16px; }
 .app-page.app-overlay #badge-modal-body { max-height: 50dvh !important; }
@@ -81,6 +278,10 @@ body { background: #e9e5dd; }
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.app-page-header h1:focus,
+.app-page-back:focus {
+    outline: none;
+}
 .app-page-back {
     display: flex;
     align-items: center;
@@ -89,6 +290,34 @@ body { background: #e9e5dd; }
     color: #816332;
     font-size: 13px;
     text-align: left;
+    border: 0;
+    background: transparent;
+}
+.app-page-back:focus-visible {
+    outline: 2px solid #bc8b32;
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+.app-page-header-action {
+    justify-self: end;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #816332;
+    white-space: nowrap;
+    border: 0;
+    background: transparent;
+}
+.app-page-header-action:disabled {
+    color: #b4aba0;
+    cursor: default;
+}
+.app-page-header-action:focus { outline: none; }
+.app-page-header-action:focus-visible {
+    outline: 2px solid #bc8b32;
+    outline-offset: 2px;
+    border-radius: 6px;
 }
 .app-page > .app-page-content {
     flex: 1;
@@ -120,8 +349,8 @@ body { background: #e9e5dd; }
 .app-page .teacher-call-panel { padding-top: 4px; }
 .app-page .teacher-chat-toolbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .app-page .teacher-portrait p, .app-page .teacher-portrait #teacher-portrait-source { padding-right: 0; }
-.app-page .teacher-portrait > div:not(.teacher-wave) { padding-top: 46px; }
-.app-page .teacher-portrait > img { align-self: stretch; height: auto; min-height: 150px; }
+.app-page .teacher-portrait > div:not(.teacher-wave) { align-self: center; padding: 4px 86px 4px 0; min-width: 0; }
+.app-page .teacher-portrait > img { align-self: center; width: 76px; height: 76px; min-height: 76px; }
 .app-page .teacher-portrait-actions { gap: 8px; }
 .app-page .teacher-portrait button { min-height: 32px; }
 .app-page .teacher-input input { min-width: 0; }
@@ -138,6 +367,115 @@ body { background: #e9e5dd; }
 }
 @media (max-height: 640px) {
     .app-page .teacher-portrait { margin-bottom: 8px; }
-    .app-page .teacher-portrait > img { min-height: 128px; width: 82px; }
     .app-page .teacher-switch { margin-top: 8px; margin-bottom: 8px; }
+}
+
+.app-page:not(.app-overlay) .app-legacy-modal-header { display: none !important; }
+.app-page-hint { margin: 0; padding: 8px 12px; background: #f2eee5; color: #7b6c54; font-size: 11px; line-height: 1.6; flex-shrink: 0; }
+/* The native dialogs live in the top layer and never enter page history. */
+#confirm-dialog-modal,
+#legal-doc-modal {
+    width: calc(100% - 36px);
+    max-width: 368px;
+    margin: auto;
+    padding: 22px;
+    border: 1px solid rgba(203, 180, 127, 0.55);
+    border-radius: 22px;
+    background: #fffdf8;
+    color: #172235;
+    box-shadow: 0 28px 80px -12px rgba(7, 16, 31, 0.48), 0 8px 24px -6px rgba(7, 16, 31, 0.2);
+}
+#confirm-dialog-modal[open],
+#legal-doc-modal[open] {
+    animation: app-dialog-pop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#confirm-dialog-modal::backdrop,
+#legal-doc-modal::backdrop {
+    background: rgba(12, 18, 30, 0.56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+#confirm-dialog-title,
+#legal-doc-title {
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #172235;
+}
+#confirm-dialog-description,
+#legal-doc-content {
+    margin: 14px 0 20px;
+    color: #5b677b;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+#legal-doc-content { max-height: 52dvh; overflow-y: auto; }
+.legal-doc-close-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: #172235;
+    color: #f1d9a2;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+.legal-doc-close-btn:active { transform: scale(0.985); opacity: 0.92; }
+.confirm-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.confirm-dialog-actions button { min-height: 44px; border-radius: 12px; border: 1px solid #ddd5c6; font-size: 13px; font-weight: 700; transition: background-color 160ms ease, transform 160ms ease; }
+.confirm-dialog-actions button:active { transform: scale(0.98); }
+#confirm-dialog-accept { background: #172235; color: #f1d9a2; border-color: #172235; }
+#confirm-dialog-modal.is-danger #confirm-dialog-accept { background: #a63434; color: #fff9ef; border-color: #a63434; }
+#confirm-dialog-modal button:focus-visible,
+#legal-doc-modal button:focus-visible { outline: 2px solid #c9a35f; outline-offset: 2px; }
+img, .card-white, [class*="rounded"][class*="overflow-hidden"] { background-color: #e9e5dc; }
+img { background-image: linear-gradient(135deg, #ece9e1, #dadfdc); }
+.brand-logo-img { background: transparent !important; background-image: none !important; }
+.confirm-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.confirm-dialog-heading button { flex-shrink: 0; width: 32px; height: 32px; min-width: 32px; min-height: 32px; background: #efeae0; color: #647084; font-size: 18px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; transition: background-color 160ms ease, color 160ms ease; }
+.confirm-dialog-heading button:hover { background: #e6dfd1; color: #172235; }
+
+@keyframes app-scrim-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes app-sheet-rise {
+    from { opacity: 0; transform: translateY(28px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes app-dialog-pop {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes app-page-slide {
+    from { opacity: 0; transform: translateX(14px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes app-tab-fade {
+    from { opacity: 0.45; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-page,
+    .app-page > .app-overlay-content,
+    #app-body > section,
+    #confirm-dialog-modal,
+    #legal-doc-modal {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media (max-width: 360px) {
+    .app-page.app-sheet { padding: max(36px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important; }
+    .app-sheet-header { padding: 8px 14px 12px; }
+    .app-sheet-body { padding: 14px 14px 18px; }
+    .app-page .teacher-portrait > img { width: 68px; height: 68px; min-height: 68px; }
+    #mobile-app-shell > header { padding-left: 10px; padding-right: 10px; }
+    #mobile-app-shell > header > div:last-child { gap: 2px; }
+    #mobile-app-shell > header > div:last-child > * { margin-left: 0; }
 }

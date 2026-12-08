@@ -42,6 +42,10 @@ body.experience-modal-open { overflow: hidden; }
 .teacher-message-actions button:hover { color: #172235; background: #f5f3ee; }
 .teacher-message-actions button[aria-pressed="true"] { color: #9b783a; background: #f7f1e4; }
 .teacher-message-actions i { font-size: 12px; }
+.teacher-prompts-bar { display: flex; justify-content: flex-start; padding: 6px 16px 0; flex-shrink: 0; }
+.teacher-prompts-bar:not(:has(button:not([hidden]))) { display: none; }
+.teacher-prompts-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 16px; border: 1px solid #d9c9a8; background: #fffdf7; color: #75603b; font-size: 10px; font-weight: 600; }
+.teacher-prompts[hidden] { display: none; }
 .teacher-prompts { display: flex; gap: 7px; padding: 10px 16px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; border-top: 1px solid #e6dfd1; }
 .teacher-prompts button { border: 1px solid #d9c9a8; color: #75603b; border-radius: 20px; padding: 6px 10px; font-size: 10px; white-space: nowrap; background: #fffdf7; }
 .teacher-input { display: flex; gap: 8px; padding: 10px 14px max(14px,env(safe-area-inset-bottom)); background: white; flex-shrink: 0; }
@@ -139,3 +143,9 @@ body.experience-modal-open { overflow: hidden; }
 @keyframes radar-reveal { from { transform: scale(.94); opacity: .8; } to { transform: scale(1); opacity: 1; } }
 @media (max-width:360px) { .teacher-card { height: 210px; }.teacher-card-copy { left: 10px; }.teacher-card-copy strong { font-size: 15px; }.teacher-portrait > img { width: 85px; }.assessment-content { padding: 20px 16px; } }
 @media (prefers-reduced-motion:reduce) { .experience-dialog,.assessment-radar-shape,.teacher-wave i,.teacher-call-wave i { animation: none !important; }.teacher-card { transition: none; } }
+
+.teacher-portrait { gap: 10px; padding: 8px; border: 1px solid #cbb47a55; }
+.teacher-portrait > img { border: 1px solid #d8c8a766; border-radius: 12px; box-shadow: 0 0 14px #0a142733; flex-shrink: 0; }
+.app-page .teacher-portrait > div:not(.teacher-wave) { align-self: center; padding: 4px 86px 4px 0; min-width: 0; }
+.teacher-portrait .teacher-portrait-call { top: 50%; transform: translateY(-50%); right: 10px; white-space: nowrap; }
+.teacher-call-timer { position: absolute; top: 44px; left: 14px; color: #fbe3b5; font-size: 12px; font-variant-numeric: tabular-nums; }

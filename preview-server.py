@@ -4,12 +4,40 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
+import os
+from urllib.parse import unquote, urlsplit
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    def list_directory(self, path):
+        self.send_error(403, "Directory listing forbidden")
+        return None
+
     def send_head(self):
         self.byte_range = None
-        path = Path(self.translate_path(self.path))
+        requested = unquote(urlsplit(self.path).path).replace("\\", "/")
+        if any(part.startswith(".") for part in requested.split("/") if part):
+            self.send_error(403, "Hidden paths forbidden")
+            return None
+        root = Path(self.directory).resolve()
+        try:
+            path = Path(self.translate_path(self.path)).resolve()
+            path.relative_to(root)
+            # Also reject aliases resolving to hidden files/directories.
+            if any(part.startswith(".") for part in path.relative_to(root).parts):
+                raise ValueError("Hidden target")
+            if path.is_dir():
+                for name in ("index.html", "index.htm"):
+                    entry = path / name
+                    if entry.exists():
+                        target = entry.resolve()
+                        target.relative_to(root)
+                        if any(part.startswith(".") for part in target.relative_to(root).parts):
+                            raise ValueError("Hidden index target")
+                        break
+        except (ValueError, OSError, RuntimeError):
+            self.send_error(403, "Path forbidden")
+            return None
         header = self.headers.get("Range", "")
         if not header or not path.is_file() or self.headers.get("If-Range"):
             return super().send_head()
@@ -64,7 +92,8 @@ class PreviewHandler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent
     handler = partial(PreviewHandler, directory=str(root))
-    server = ThreadingHTTPServer(("0.0.0.0", 8081), handler)
+    host = os.environ.get("PREVIEW_HOST", "127.0.0.1")
+    server = ThreadingHTTPServer((host, 8081), handler)
     print("Preview: http://localhost:8081/", flush=True)
     try:
         server.serve_forever()

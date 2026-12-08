@@ -99,7 +99,7 @@ assert.equal(pageOpens, 1, 'Check-in must not navigate away from the ticket');
 assert.equal(booking.status, '已参加');
 assert.equal(order.status, '已完成');
 assert.equal(booking.checkedIn, true);
-assert.equal(context.appState.notifications.filter(n => n.title === '模拟签到成功').length, 1);
+assert.equal(context.appState.notifications.filter(n => n.title === '签到成功').length, 1);
 
 user.loggedIn = false;
 node('login-phone').value = '13800138000';

@@ -60,7 +60,7 @@
 .watch-author-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .watch-author { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .watch-author > div { min-width: 0; }
-.watch-brand { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: #162435; color: #eac77e; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.watch-brand { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px; background: transparent; overflow: hidden; }
 #live-modal-speaker { font-size: 12px; font-weight: 600; }
 .watch-author > div > span { display: block; margin-top: 3px; font-size: 9px; color: #96918a; }
 .watch-demo-note { margin-top: 14px; padding-left: 9px; border-left: 2px solid #d5bd8a; font-size: 10px; line-height: 1.7; color: #969087; }
