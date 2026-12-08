@@ -1,0 +1,415 @@
+/* ==========================================================================
+   陶笛汇 · Private Banking & Black-Gold Luxury Theme Layer
+   Modular, non-destructive visual polish preserving all business IDs & hooks.
+   ========================================================================== */
+
+:root {
+    --lux-bg-outer: #e6e0d4;
+    --lux-canvas: #f6f3ec;
+    --lux-surface: #ffffff;
+    --lux-surface-soft: #faf7f0;
+    --lux-ink: #141820;
+    --lux-ink-muted: #5f6877;
+    --lux-ink-subtle: #8b929e;
+    --lux-obsidian: #131720;
+    --lux-obsidian-deep: #0c0f15;
+    --lux-gold: #c59f54;
+    --lux-gold-deep: #99732c;
+    --lux-gold-light: #ead19e;
+    --lux-gold-border: rgba(197, 159, 84, 0.26);
+    --lux-gold-border-strong: rgba(197, 159, 84, 0.48);
+    --lux-crimson: #9a2b2b;
+    --lux-shadow-card: 0 10px 28px -12px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+    --lux-shadow-card-hover: 0 16px 34px -12px rgba(145, 111, 48, 0.18), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+}
+
+/* ---------- Desktop Outer Backdrop & Mobile Shell ---------- */
+body {
+    background: radial-gradient(circle at 50% 0%, #f1ece2 0%, #e6dfd3 55%, #dcd4c5 100%) !important;
+    color: var(--lux-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+#mobile-app-shell {
+    background-color: var(--lux-canvas) !important;
+    border-color: rgba(181, 146, 86, 0.28) !important;
+    box-shadow: 0 30px 84px -20px rgba(12, 16, 24, 0.28), 0 10px 28px -10px rgba(12, 16, 24, 0.12) !important;
+}
+
+.serif-title {
+    letter-spacing: 0.025em;
+}
+
+#mobile-app-shell .font-mono,
+#mobile-app-shell output,
+#mobile-app-shell [id*="price"],
+#mobile-app-shell [id*="count"],
+#mobile-app-shell [id*="amount"] {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Core Metallic & Surface Tokens ---------- */
+.gold-gradient-bg {
+    background: linear-gradient(135deg, #eed8a8 0%, #cfa75b 52%, #b4883a 100%) !important;
+    color: #161411 !important;
+    box-shadow: 0 6px 18px -6px rgba(164, 121, 44, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+    border: 1px solid rgba(180, 136, 58, 0.35);
+}
+
+.gold-gradient-bg:hover {
+    filter: brightness(1.03);
+}
+
+.gold-gradient-bg:active {
+    transform: scale(0.988);
+    filter: brightness(0.98);
+}
+
+.gold-card-bg {
+    background: linear-gradient(145deg, #23201c 0%, #15171e 52%, #0d1016 100%) !important;
+    border: 1px solid rgba(212, 178, 112, 0.36) !important;
+    box-shadow: 0 22px 48px -16px rgba(8, 12, 20, 0.56), inset 0 1px 0 rgba(246, 224, 174, 0.18) !important;
+}
+
+.gold-card-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(118deg, rgba(238, 216, 168, 0.10) 0%, rgba(238, 216, 168, 0.02) 32%, transparent 56%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.card-white {
+    background: var(--lux-surface) !important;
+    border: 1px solid var(--lux-gold-border) !important;
+    box-shadow: var(--lux-shadow-card) !important;
+}
+
+@media (hover: hover) {
+    .card-white-hover:hover {
+        border-color: var(--lux-gold-border-strong) !important;
+        box-shadow: var(--lux-shadow-card-hover) !important;
+    }
+}
+
+/* Refine harsh red price accents into editorial burgundy-crimson */
+#mobile-app-shell .text-red-600:not([onclick*="Logout"]):not([onclick*="logout"]),
+#mobile-app-shell .text-red-700 {
+    color: var(--lux-crimson);
+}
+
+/* Refined input focus glow */
+#mobile-app-shell input:focus,
+#mobile-app-shell textarea:focus,
+#mobile-app-shell select:focus {
+    border-color: var(--lux-gold) !important;
+    box-shadow: 0 0 0 3px rgba(197, 159, 84, 0.14);
+}
+
+/* ---------- Top Header & Bottom Tab Bar ---------- */
+#app-header {
+    background: rgba(250, 248, 243, 0.88) !important;
+    backdrop-filter: blur(22px) saturate(1.3) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.3) !important;
+    border-bottom: 1px solid rgba(181, 146, 86, 0.16) !important;
+    box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.06) !important;
+}
+
+#app-header h1 {
+    letter-spacing: 0.06em;
+    color: var(--lux-ink);
+}
+
+#header-customer-service {
+    background: linear-gradient(145deg, #fdf8ee 0%, #f5e9cf 100%) !important;
+    border-color: rgba(197, 159, 84, 0.42) !important;
+    color: var(--lux-gold-deep) !important;
+    box-shadow: 0 3px 10px -4px rgba(153, 115, 44, 0.25) !important;
+}
+
+#app-tab-bar {
+    background: rgba(252, 250, 246, 0.94) !important;
+    backdrop-filter: blur(22px) saturate(1.3) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.3) !important;
+    border-top: 1px solid rgba(181, 146, 86, 0.18) !important;
+    box-shadow: 0 -6px 20px -10px rgba(15, 23, 42, 0.08) !important;
+    padding-top: 8px;
+}
+
+#app-tab-bar > button {
+    position: relative;
+    padding: 2px 12px;
+    border-radius: 12px;
+    transition: color 180ms ease, transform 180ms ease;
+}
+
+#app-tab-bar > button:active {
+    transform: scale(0.94);
+}
+
+#app-tab-bar > button.text-amber-700 {
+    color: var(--lux-gold-deep) !important;
+}
+
+#app-tab-bar > button.text-amber-700::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d7b46a, #a87e2d);
+}
+
+/* ---------- Tab 1: Home / Live ---------- */
+#page-home > div:first-child {
+    border-color: rgba(203, 173, 115, 0.45) !important;
+    box-shadow: 0 16px 36px -14px rgba(12, 16, 24, 0.34), 0 4px 12px -4px rgba(12, 16, 24, 0.14) !important;
+}
+
+#page-home > div:first-child > .bg-gradient-to-t {
+    background: linear-gradient(to top, rgba(10, 14, 22, 0.94) 0%, rgba(10, 14, 22, 0.52) 48%, rgba(10, 14, 22, 0.12) 100%) !important;
+}
+
+#page-home > div:first-child .bg-red-600 {
+    background: rgba(175, 32, 32, 0.88) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* 4-Column Diamond Grid */
+#home-column-shortcuts > button {
+    background: var(--lux-surface) !important;
+    border: 1px solid var(--lux-gold-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.08) !important;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease !important;
+}
+
+@media (hover: hover) {
+    #home-column-shortcuts > button:hover {
+        border-color: var(--lux-gold-border-strong) !important;
+        transform: translateY(-1.5px);
+        box-shadow: var(--lux-shadow-card-hover) !important;
+    }
+}
+
+#home-column-shortcuts > button:active {
+    transform: scale(0.97);
+}
+
+#home-column-shortcuts > button > span:first-child {
+    background: linear-gradient(145deg, #fdf8ee 0%, #f3e4c3 100%) !important;
+    border-color: rgba(197, 159, 84, 0.36) !important;
+    color: var(--lux-gold-deep) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Section accent bars */
+#page-home h3 > span.bg-amber-600,
+#page-member h3 > span.bg-amber-600 {
+    background: linear-gradient(180deg, #d7b46a 0%, #9b7328 100%) !important;
+}
+
+/* AI Tutor Portrait Cards */
+#teacher-avatar-cards .teacher-card,
+#teacher-avatar-cards > button {
+    border-radius: 18px !important;
+    border-color: rgba(203, 173, 115, 0.36) !important;
+    box-shadow: 0 14px 30px -14px rgba(12, 16, 24, 0.32) !important;
+}
+
+/* Featured Replays & Preview Thumbnails — Frosted Obsidian Corner Badges */
+#home-replay-list > div,
+#home-replay-list > button {
+    border-radius: 16px !important;
+}
+
+#home-replay-list span[class*="bg-amber-"],
+#home-replay-list span[class*="bg-orange-"],
+#home-replay-list span[class*="bg-slate-900"] {
+    background: rgba(15, 19, 28, 0.76) !important;
+    color: #ecd39c !important;
+    border: 1px solid rgba(236, 211, 156, 0.36) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* ---------- Tab 2: Mall (严选) ---------- */
+#page-mall > div:first-child > .bg-gradient-to-t {
+    background: linear-gradient(to top, rgba(10, 14, 22, 0.92) 0%, rgba(10, 14, 22, 0.45) 55%, rgba(10, 14, 22, 0.14) 100%) !important;
+}
+
+#page-mall [data-mall-filter].bg-slate-900 {
+    background: var(--lux-obsidian) !important;
+    color: var(--lux-gold-light) !important;
+    border-color: var(--lux-obsidian) !important;
+    box-shadow: 0 6px 16px -6px rgba(15, 20, 30, 0.35);
+}
+
+#page-mall [data-mall-filter].bg-white {
+    background: var(--lux-surface) !important;
+    border-color: var(--lux-gold-border) !important;
+    color: var(--lux-ink-muted) !important;
+}
+
+#mall-product-grid > button {
+    border-radius: 18px !important;
+    border-color: var(--lux-gold-border) !important;
+    box-shadow: var(--lux-shadow-card) !important;
+}
+
+#mall-product-grid span.bg-slate-900\/85 {
+    background: rgba(15, 19, 28, 0.78) !important;
+    color: var(--lux-gold-light) !important;
+    border: 1px solid rgba(234, 209, 158, 0.34);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 999px !important;
+    padding: 2px 8px !important;
+}
+
+#page-mall .border-dashed.border-amber-300 {
+    border-style: solid !important;
+    border-color: var(--lux-gold-border-strong) !important;
+    background: linear-gradient(145deg, #ffffff 0%, #fbf6ea 100%) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--lux-shadow-card);
+}
+
+/* ---------- Tab 3: Activities (活动) ---------- */
+#page-activity > div:first-child > .bg-gradient-to-t {
+    background: linear-gradient(to top, rgba(10, 14, 22, 0.94) 0%, rgba(10, 14, 22, 0.50) 52%, rgba(10, 14, 22, 0.16) 100%) !important;
+}
+
+#page-activity .activity-tab-btn.bg-slate-900 {
+    background: var(--lux-obsidian) !important;
+    color: var(--lux-gold-light) !important;
+    border-color: var(--lux-obsidian) !important;
+    box-shadow: 0 6px 14px -6px rgba(15, 20, 30, 0.34);
+}
+
+#page-activity .activity-tab-btn.bg-white {
+    background: var(--lux-surface) !important;
+    border-color: var(--lux-gold-border) !important;
+    color: var(--lux-ink-muted) !important;
+}
+
+/* Activity cover corner tags — frosted obsidian & refined bronze/emerald */
+#activities-container span.top-3.left-3.bg-amber-600,
+#activities-container span.top-3.left-3.bg-slate-900 {
+    background: rgba(15, 19, 28, 0.80) !important;
+    color: #ecd39c !important;
+    border: 1px solid rgba(236, 211, 156, 0.42) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+#activities-container span.top-3.right-3.bg-amber-600\/95 {
+    background: rgba(138, 92, 28, 0.88) !important;
+    color: #fdf6e4 !important;
+    border-color: rgba(246, 222, 168, 0.45) !important;
+}
+
+#activities-container span.top-3.right-3.bg-emerald-600\/95 {
+    background: rgba(11, 95, 70, 0.88) !important;
+    color: #e6f9f2 !important;
+    border-color: rgba(110, 231, 183, 0.42) !important;
+}
+
+/* ---------- Tab 4: Member Center (我的) ---------- */
+#user-tier-badge {
+    background: linear-gradient(135deg, #f0daaa 0%, #cfa75b 55%, #b4883a 100%) !important;
+    color: #161411 !important;
+    border: 1px solid rgba(255, 243, 210, 0.65) !important;
+    box-shadow: 0 6px 16px -6px rgba(212, 175, 55, 0.55) !important;
+}
+
+/* Improved contrast on Five-Wealth Radar locked nodes */
+.badge-locked {
+    filter: grayscale(100%) opacity(0.58) !important;
+    border: 1px dashed rgba(212, 196, 168, 0.36) !important;
+}
+
+.badge-tier-locked {
+    color: #c8c1b4 !important;
+    border: 1px solid rgba(200, 193, 180, 0.34) !important;
+    background: rgba(34, 40, 52, 0.92) !important;
+}
+
+.member-radar-label {
+    color: rgba(252, 248, 240, 0.94) !important;
+    letter-spacing: 0.02em;
+}
+
+/* Relieve heavy double-black stack on Member Rights summary strip */
+#member-rights-summary {
+    background: linear-gradient(135deg, #fbf7ee 0%, #f3e8d2 100%) !important;
+    border: 1px solid rgba(197, 159, 84, 0.34) !important;
+    color: var(--lux-ink) !important;
+}
+
+#member-rights-summary p.text-slate-400 {
+    color: #7c694a !important;
+}
+
+#member-rights-count {
+    color: var(--lux-ink) !important;
+}
+
+#member-rights-tier {
+    color: var(--lux-gold-deep) !important;
+}
+
+/* Member Rights Grid tiles */
+#member-rights-grid > button {
+    border-radius: 16px !important;
+}
+
+#member-rights-grid > button.bg-amber-50 {
+    background: linear-gradient(160deg, #fffdf8 0%, #fbf3e1 100%) !important;
+    border-color: rgba(197, 159, 84, 0.34) !important;
+}
+
+/* Member Center inner interactive rows (Orders / Exclusive Service) */
+#page-member .card-white > button.bg-slate-50 {
+    background: var(--lux-surface-soft) !important;
+    border-color: rgba(197, 159, 84, 0.22) !important;
+    border-radius: 14px !important;
+}
+
+#page-member .card-white > button.bg-slate-50:hover {
+    background: #f9f2e4 !important;
+    border-color: rgba(197, 159, 84, 0.42) !important;
+}
+
+/* ---------- Subpages & Login Gate ---------- */
+.app-page {
+    background: var(--lux-canvas) !important;
+}
+
+.app-page-header {
+    background: rgba(250, 248, 243, 0.94) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(181, 146, 86, 0.18) !important;
+}
+
+#login-gate > div {
+    background: linear-gradient(180deg, #fcfaf4 0%, #f7f1e3 48%, #f1e6cf 100%) !important;
+}
+
+#login-gate input {
+    border-color: rgba(181, 146, 86, 0.28) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+}
+
+#login-code-btn {
+    background: linear-gradient(145deg, #fdf8ee 0%, #f5e9cf 100%) !important;
+    border-color: rgba(197, 159, 84, 0.5) !important;
+    color: var(--lux-gold-deep) !important;
+}

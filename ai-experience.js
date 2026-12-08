@@ -548,6 +548,53 @@ function teacherDialog() {
     return document.querySelector(teacherMode === 'voice'
         ? '#teacher-call-page .teacher-dialog' : '#ai-chat-modal .teacher-dialog');
 }
+function playTeacherGreeting() {
+    if (PHASE < 3 || teacherMode !== 'voice') return;
+    callReadyToFinish = false;
+    callTranscript = '';
+    stopVoiceRecognition();
+    stopTeacherVoice();
+    const audio = document.getElementById('teacher-call-audio');
+    const teacher = TEACHER_AVATARS[currentTeacher];
+    const session = speechSequence;
+    const questionEl = document.getElementById('teacher-call-question');
+    const captionEl = document.getElementById('teacher-call-caption');
+    const badgeEl = document.getElementById('teacher-call-badge');
+    if (questionEl) questionEl.textContent = '';
+    if (captionEl) captionEl.textContent = teacher?.greeting || '';
+    if (!audio || !teacher?.audio) {
+        if (badgeEl) badgeEl.textContent = '已接通';
+        setVoiceStatus('已接通 · 点击说话', 'voice');
+        return;
+    }
+    audio.src = teacher.audio;
+    audio.currentTime = 0;
+    audio.muted = voiceMuted;
+    if (badgeEl) badgeEl.textContent = '正在通话';
+    audio.onplaying = () => {
+        if (session !== speechSequence) return;
+        teacherSpeaking = true;
+        teacherDialog()?.classList.add('speaking', 'original-playing');
+        setVoiceStatus('导师正在发言…', 'voice');
+    };
+    audio.onended = () => {
+        if (session !== speechSequence) return;
+        teacherSpeaking = false;
+        teacherDialog()?.classList.remove('speaking', 'original-playing');
+        if (badgeEl) badgeEl.textContent = '已接通';
+        setVoiceStatus('已接通 · 点击说话', 'voice');
+    };
+    const fallback = () => {
+        if (session !== speechSequence) return;
+        teacherSpeaking = false;
+        teacherDialog()?.classList.remove('speaking', 'original-playing');
+        if (badgeEl) badgeEl.textContent = '已接通';
+        setVoiceStatus('已接通 · 点击说话或重听开场白', 'voice');
+    };
+    audio.onerror = fallback;
+    setVoiceStatus('正在接通语音…', 'voice');
+    try { audio.play()?.catch(fallback); } catch (_) { fallback(); }
+}
 function startTeacherCall() {
     if (PHASE < 3) return;
     callReadyToFinish = false;
@@ -556,9 +603,7 @@ function startTeacherCall() {
     stopTeacherVoice();
     setTeacherMode('voice');
     openAppPage('teacher-call-page');
-    document.getElementById('teacher-call-question').textContent = '';
-    document.getElementById('teacher-call-caption').textContent = '';
-    setVoiceStatus('已接通 · 点击说话');
+    playTeacherGreeting();
     document.getElementById('teacher-call-mic').focus({ preventScroll: true });
 }
 function endTeacherCall() {
@@ -780,6 +825,55 @@ function stopTeacherVoice() {
     if (activeReadButton) setMessageReading(activeReadButton, false);
     activeReadButton = null;
 }
+let cachedSpeechVoices = [];
+function refreshSpeechVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+    const list = window.speechSynthesis.getVoices() || [];
+    if (list.length) cachedSpeechVoices = list;
+    return cachedSpeechVoices;
+}
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    refreshSpeechVoices();
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices);
+    } else {
+        window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+    }
+}
+function pickBestChineseVoice(teacherKey = currentTeacher) {
+    const voices = refreshSpeechVoices();
+    const zhVoices = voices.filter(item => /^zh/i.test(item.lang || ''));
+    if (!zhVoices.length) return null;
+    const malePattern = /yunjian|yunxi|yunyang|kangkang|yunze|yunfeng|yunhao|eddy|reed|daniel|male|男/i;
+    const femalePattern = /xiaoxiao|xiaoyi|xiaochen|xiaohan|xiaomeng|xiaomo|xiaoqiu|xiaorui|xiaoshuang|xiaoxuan|xiaoyan|xiaoyou|tingting|meijia|sinji|lili|huihui|yaoyao|flo|shelley|female|女/i;
+    const qualityPattern = /natural|neural|online|enhanced|premium|wavenet|siri/i;
+    const modernVendorPattern = /google|microsoft|xiaoxiao|xiaoyi|yunjian|yunxi|yunyang|tingting|sinji|meijia/i;
+    const roboticPattern = /compact|espeak|festival|eloquence/i;
+    let best = zhVoices[0];
+    let bestScore = -Infinity;
+    zhVoices.forEach(voice => {
+        const name = `${voice.name || ''} ${voice.voiceURI || ''}`;
+        const lang = voice.lang || '';
+        let score = 0;
+        if (/^zh[-_]CN/i.test(lang)) score += 40;
+        else if (/^zh[-_](HK|TW)/i.test(lang)) score += 15;
+        if (qualityPattern.test(name)) score += 65;
+        if (modernVendorPattern.test(name)) score += 25;
+        if (roboticPattern.test(name)) score -= 40;
+        if (teacherKey === 'mudi') {
+            if (malePattern.test(name)) score += 55;
+            if (femalePattern.test(name)) score -= 20;
+        } else {
+            if (femalePattern.test(name)) score += 55;
+            if (malePattern.test(name)) score -= 20;
+        }
+        if (score > bestScore) {
+            bestScore = score;
+            best = voice;
+        }
+    });
+    return best;
+}
 function speakTeacherText(text, button = null) {
     stopTeacherVoice();
     if (!('speechSynthesis' in window)) {
@@ -790,15 +884,15 @@ function speakTeacherText(text, button = null) {
     activeReadButton = button;
     if (button) setMessageReading(button, true);
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'zh-CN';
-    utterance.rate = 0.95;
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(item => /^zh[-_]CN/i.test(item.lang)) || voices.find(item => /^zh/i.test(item.lang));
+    const voice = pickBestChineseVoice(currentTeacher);
+    utterance.lang = voice?.lang || 'zh-CN';
+    utterance.rate = 0.96;
+    utterance.pitch = currentTeacher === 'mudi' ? 0.94 : 1.03;
     if (voice) utterance.voice = voice;
     utterance.onstart = () => {
         if (session !== speechSequence) return;
         teacherSpeaking = true;
-        teacherDialog().classList.add('speaking');
+        teacherDialog()?.classList.add('speaking');
         setVoiceStatus('');
     };
     utterance.onend = () => {
@@ -1057,7 +1151,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button id="teacher-call-mic" class="call-mic" onclick="toggleTeacherCallInput()" aria-label="开始语音输入" aria-pressed="false"><i class="fa-solid fa-microphone"></i><span>说话</span></button>
                         <button class="call-end" onclick="endTeacherCall()"><i class="fa-solid fa-phone-slash"></i><span>结束通话</span></button>
                     </div>
-                    <button class="teacher-call-keyboard" onclick="endTeacherCall()"><i class="fa-solid fa-keyboard"></i> 切回打字</button>
+                    <div class="teacher-call-footer-actions" style="display:flex;justify-content:center;gap:16px;align-items:center;flex-wrap:wrap;">
+                        <button id="teacher-call-greeting-btn" class="teacher-call-keyboard" type="button" onclick="playTeacherGreeting()"><i class="fa-solid fa-rotate-right"></i> 重听开场白</button>
+                        <button class="teacher-call-keyboard" type="button" onclick="endTeacherCall()"><i class="fa-solid fa-keyboard"></i> 切回打字</button>
+                    </div>
                 </section>
             </section>
         </div>
