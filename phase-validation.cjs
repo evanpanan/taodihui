@@ -42,7 +42,6 @@ for (const phase of [1, 2, 3]) {
     assert.equal(node('page-mall').attributes['data-ph'], '2');
     assert.equal(node('trade-tab-goods').attributes['data-ph'], '2');
     if (phase < 3) {
-        assert.equal(node('compliance-modal').attributes['data-ph'], '3');
         assert.equal(node('after-sales-modal').attributes['data-ph'], '3');
     }
     if (phase === 1) {
@@ -54,7 +53,7 @@ for (const phase of [1, 2, 3]) {
     vm.runInContext(shared, context);
     if (phase < 3) {
         // These calls must return before touching a dialog or starting media.
-        vm.runInContext('openTeacherChat(); openWealthAssessment(); sendCustomerServiceMessage(); openExperienceModal("ai-chat-modal")', context);
+        vm.runInContext('openTeacherChat(); sendCustomerServiceMessage(); openExperienceModal("ai-chat-modal")', context);
     }
     if (phase === 1) {
         for (const name of ['switchTab', 'openMallProductDetail', 'openMallBuyModal']) {
@@ -65,7 +64,6 @@ for (const phase of [1, 2, 3]) {
 }
 
 assert.match(html, /<section data-ph="3" aria-label=/);
-assert.match(html, /<button data-ph="3" id="ai-assessment-entry"/);
 assert.match(html, /<button data-ph="2" onclick="switchTab\('mall'\)"/);
 const mallPage = html.match(/<section id="page-mall"[^]*?<\/section>/)?.[0];
 assert.ok(mallPage);

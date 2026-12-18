@@ -47,6 +47,53 @@
             if (current) showToast('请点击视频播放；无法加载时请检查网络');
         }
     }
+    function resolveRelated(item) {
+        if (!item) return null;
+        const topic = String(item.topicKey || '').toLowerCase();
+        const title = String(item.title || '');
+        if (topic === 'medical' || /医疗|健康|体检/.test(title)) {
+            if (typeof PHASE !== 'undefined' && PHASE >= 2) {
+                return {
+                    tag: '本期关联服务',
+                    title: '香港医疗 · 专属体检预约（¥6,800）',
+                    open: () => typeof openMallProductDetail === 'function' && openMallProductDetail('health-hk')
+                };
+            }
+            return {
+                tag: '本期关联活动',
+                title: '日本医疗考察与精密体检（¥38,000）',
+                open: () => typeof openActivityDetailModal === 'function' && openActivityDetailModal('act2')
+            };
+        }
+        if (topic === 'family' || topic === 'insurance' || topic === 'property' || /家办|传承|保险|家族/.test(title)) {
+            return {
+                tag: '本期关联活动',
+                title: '新加坡单一家办实地研讨（¥45,000）',
+                open: () => typeof openActivityDetailModal === 'function' && openActivityDetailModal('act5')
+            };
+        }
+        return {
+            tag: '本期关联活动',
+            title: '陶笛智库 · 企业家领航班（¥12,800）',
+            open: () => typeof openActivityDetailModal === 'function' && openActivityDetailModal('act4')
+        };
+    }
+    function refreshRelated() {
+        const button = el('watch-related');
+        if (!button) return;
+        const related = resolveRelated(current);
+        if (!related) {
+            button.hidden = true;
+            button.onclick = null;
+            return;
+        }
+        const label = button.querySelector('small');
+        if (label) label.textContent = related.tag;
+        const titleEl = el('watch-related-title');
+        if (titleEl) titleEl.textContent = related.title;
+        button.onclick = related.open;
+        button.hidden = false;
+    }
     function open(item) {
         video().pause();
         const key = item.mode === 'live' ? 'live:' + item.title : item.id;
@@ -80,6 +127,7 @@
         appendComment('主持人', '欢迎进入陶笛汇直播间。欢迎在讨论区留下你的问题。');
         current.comments.forEach(text => appendComment('我', text, true));
         syncLike();
+        refreshRelated();
         setTab(isLive ? 'main' : 'about');
         const media = video();
         media.controls = !isLive;
@@ -106,7 +154,7 @@
         if (document.fullscreenElement === video()) document.exitFullscreen().catch(() => {});
     }
     window.WatchExperience = {
-        open, setTab, togglePlayback,
+        open, setTab, togglePlayback, refreshRelated,
         reset() { leave(); sessions.clear(); current = null; const comments = el('watch-comments'); if (comments) comments.replaceChildren(); const input = el('watch-comment-input'); if (input) input.value = ''; const like = el('watch-like'); if (like) { like.setAttribute('aria-pressed', 'false'); like.querySelector('i').className = 'fa-regular fa-heart'; el('watch-like-count').textContent = '128'; } },
         toggleLike() { if (current) { current.liked = !current.liked; syncLike(); } },
         toggleMute() {
@@ -146,6 +194,7 @@
         el('live-modal').addEventListener('app-page-leave', leave);
         el('live-modal').addEventListener('app-page-enter', () => {
             if (current) el('app-page-title-live-modal').textContent = current.mode === 'live' ? '直播间' : '直播回放';
+            refreshRelated();
         });
         document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
         window.addEventListener('pagehide', leave);

@@ -1,4 +1,4 @@
-/* 三期共享的严选、老师 AI 分身和五富评估原型。 */
+/* 三期共享的严选与老师 AI 分身模块。 */
 function experienceImage(prompt, size = 'square') {
     return `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=${size}`;
 }
@@ -160,7 +160,7 @@ let teacherPromptsExpanded = false;
 let voiceMessagesPending = false;
 const modalFocus = {};
 function openExperienceModal(id) {
-    if (PHASE < 3 && ['ai-chat-modal', 'wealth-assessment-modal'].includes(id)) return;
+    if (PHASE < 3 && id === 'ai-chat-modal') return;
     openAppPage(id);
 }
 function closeExperienceModal(id) {
@@ -245,7 +245,7 @@ function refreshCustomerServiceView() {
         : '您好！这里是陶笛汇专属客服。关于活动报名与行程安排，欢迎随时联系您的专属商务经理。');
     customerServiceMessages.forEach(message => appendCustomerServiceMessage(message.role, message.text));
 }
-function contactCustomerManager() {
+function contactCustomerManager(activityTitle = '') {
     if (Date.now() - lastManagerNotifyAt < 60000) {
         if (typeof showToast === 'function') showToast('您的回访申请已受理，商务经理正在联系您，请勿重复提交');
         return;
@@ -255,7 +255,7 @@ function contactCustomerManager() {
     const replyText = masked
         ? `已为您通知专属商务经理（王经理），预计 15 分钟内致电 ${masked} 或站内留言回复您。`
         : '已为您通知专属商务经理（王经理），预计 15 分钟内致电或留言回复您。';
-    const userMsg = { role: 'user', text: '申请联系专属商务经理' };
+    const userMsg = { role: 'user', text: activityTitle ? `申请「${activityTitle}」的报名资格` : '申请联系专属商务经理' };
     const assistantMsg = { role: 'assistant', text: replyText };
     customerServiceMessages.push(userMsg, assistantMsg);
     appendCustomerServiceMessage(userMsg.role, userMsg.text);
@@ -267,8 +267,8 @@ function contactCustomerManager() {
             desc: replyText,
             time: '刚刚',
             unread: true,
-            type: 'order',
-            target: { page: 'order', tab: 'activity' }
+            type: 'manager',
+            target: { page: 'customer-service' }
         });
         if (typeof updateUnreadDot === 'function') updateUnreadDot();
         if (typeof renderNotifications === 'function') renderNotifications();
@@ -433,11 +433,8 @@ function buildTeacherReply(text, key, history) {
     const previous = [...history].reverse().find(message => message.role === 'user' && message.text !== text);
     const context = /继续|具体|展开|为什么|下一步/.test(text) && previous ? `${previous.text} ${text}` : text;
     const opening = key === 'mudi' ? '先把目标和取舍说清楚。' : '先梳理家庭需求，再确认实施边界。';
-    if (/评估|评分|短板/.test(context)) {
-        const report = getSavedAssessment();
-        if (!report) return `${opening}可以先到“我的”完成 AI 五富评估，找出最需要补齐的方向。`;
-        const gap = getAssessmentPriorities(report.answers)[0];
-        return `${opening}您的自评中，可以优先${gap.score >= 75 ? '复核' : '关注'}“${gap.name}”。${gap.action}这份结果只反映自评答案，不是投资适当性结论，也不会改变会员徽章。`;
+    if (/资产版图|评估|评分|短板/.test(context)) {
+        return '您可以在「我的」查看五富资产版图，再结合家庭需求和资产目标确定优先顺序。您现在最想解决什么问题？我们可以从这个目标出发，一起梳理下一步。';
     }
     if (/益生菌|鱼油|保健|营养/.test(context)) {
         return `${opening}选营养补充品先看成分、剂量、储存条件与自己的用药情况，不把它当作药物。益生菌要核对具体菌株，鱼油要关注过敏及抗凝药物提示。有疾病或用药史，先问执业医生；严选中的商品可以查看配料核对要点。`;
@@ -855,145 +852,6 @@ function speakTeacherText(text, button = null) {
     }
 }
 
-const WEALTH_DIMENSIONS = [
-    { name: '香港保险', question: '家庭保障与香港保险，您准备到哪一步？', options: ['尚未梳理保障缺口', '已有保单，尚未定期复核', '已核对保障与长期缴费安排'], action: '先整理已有保单、保障对象与预算，再与持牌顾问复核缺口。' },
-    { name: '港美股', question: '港美股配置，您的风险与现金流安排如何？', options: ['尚未确定资金使用期限', '有配置，但缺少集中度复核', '已明确资金期限与风险纪律'], action: '先分开应急资金和长期资金，再核对行业集中度及币种风险。' },
-    { name: '高端医疗', question: '家人的健康保障与就医路径准备如何？', options: ['尚未形成健康与就医计划', '定期体检，但转诊路径不清晰', '已有体检计划与就医衔接安排'], action: '整理家族病史、保障与体检记录，向医生确认检查及转诊需求。' },
-    { name: '全球房产', question: '全球房产的持有与退出安排清晰吗？', options: ['尚未梳理持有或配置需求', '已持有或关注，但成本不完整', '已核对成本、归属及退出路径'], action: '核对持有成本、所在地税费和流动性，不以名义租金判断回报。' },
-    { name: '家族办公室', question: '家族治理与传承，您规划到哪一步？', options: ['尚未明确资产归属与传承意愿', '已有初步计划，待专业复核', '已梳理归属、意愿与专业支持'], action: '先明确家庭成员、资产归属和传承意愿，再请律师及税务顾问核对。' }
-];
-const ASSESSMENT_SCORES = [20, 55, 85];
-const ASSESSMENT_STORAGE_KEY = 'tdh-five-wealth-assessment-v1';
-let assessmentPhoneKey = null;
-function assessmentStorageKey() {
-    if (assessmentPhoneKey === null && typeof appState !== 'undefined' && appState.currentUser?.loggedIn) {
-        assessmentPhoneKey = String(appState.currentUser.account?.phone || '').replace(/[\s()-]/g, '') || 'default';
-    }
-    const phone = assessmentPhoneKey ?? (appState.currentUser.loggedIn ? appState.currentUser.account.phone : '');
-    return ASSESSMENT_STORAGE_KEY + ':' + (String(phone || '').replace(/[\s()-]/g, '') || 'default');
-}
-let assessmentStep = 0;
-let assessmentDraft = Array(5).fill(null);
-let memoryAssessment = null;
-function getSavedAssessment() {
-    if (memoryAssessment) return memoryAssessment;
-    try {
-        const stored = JSON.parse(localStorage.getItem(assessmentStorageKey()));
-        if (stored?.version === 1 && typeof stored.date === 'string' && /^[\d/.-]{6,20}$/.test(stored.date) &&
-            stored.answers?.length === 5 && stored.answers.every(answer => Number.isInteger(answer) && answer >= 0 && answer <= 2)) return stored;
-    } catch (_) { /* 禁用本地存储时仍可完成本次评估。 */ }
-    return null;
-}
-function getAssessmentPriorities(answers) {
-    return WEALTH_DIMENSIONS.map((dimension, index) => ({ ...dimension, score: ASSESSMENT_SCORES[answers[index]], index }))
-        .sort((a, b) => a.score - b.score);
-}
-function openWealthAssessment() {
-    if (PHASE < 3) return;
-    const report = getSavedAssessment();
-    if (report) renderAssessmentReport(report);
-    else renderAssessmentQuestion();
-    openExperienceModal('wealth-assessment-modal');
-}
-function startWealthAssessment() {
-    assessmentStep = 0;
-    assessmentDraft = Array(5).fill(null);
-    renderAssessmentQuestion();
-}
-function renderAssessmentQuestion() {
-    const dimension = WEALTH_DIMENSIONS[assessmentStep];
-    const content = document.getElementById('wealth-assessment-content');
-    content.scrollTop = 0;
-    content.innerHTML = `
-        <div class="assessment-eyebrow">配置准备度自评 · ${assessmentStep + 1} / 5</div>
-        <div class="assessment-progress" aria-label="评估进度">${WEALTH_DIMENSIONS.map((_, index) => `<button onclick="goAssessmentStep(${index})" aria-label="第 ${index + 1} 题" ${index > assessmentStep && assessmentDraft.slice(0, index).includes(null) ? 'disabled' : ''} class="${index === assessmentStep ? 'current' : assessmentDraft[index] !== null ? 'done' : ''}"></button>`).join('')}</div>
-        <span class="assessment-dimension">${dimension.name}</span>
-        <h3 class="assessment-question">${dimension.question}</h3>
-        <div class="assessment-options">${dimension.options.map((option, index) => `<button onclick="selectAssessmentAnswer(${index})" aria-pressed="${assessmentDraft[assessmentStep] === index}" class="${assessmentDraft[assessmentStep] === index ? 'selected' : ''}"><span>${option}</span><i class="fa-solid fa-check"></i></button>`).join('')}</div>
-        <div class="assessment-actions">
-            <button onclick="goAssessmentStep(${assessmentStep - 1})" ${assessmentStep === 0 ? 'disabled' : ''}>上一题</button>
-            <button class="primary" onclick="nextAssessmentStep()" ${assessmentDraft[assessmentStep] === null ? 'disabled' : ''}>${assessmentStep === 4 ? '查看评估' : '下一题'}</button>
-        </div>
-        <p class="assessment-footnote">自评结果仅供规划参考，不构成投资或医疗建议。</p>`;
-    pinAssessmentActions();
-}
-function pinAssessmentActions() {
-    const content = document.getElementById('wealth-assessment-content');
-    const footer = document.getElementById('wealth-assessment-footer');
-    footer.replaceChildren(content.querySelector('.assessment-actions'));
-    content.scrollTop = 0;
-}
-function selectAssessmentAnswer(answer) {
-    if (PHASE < 3 || !Number.isInteger(answer) || answer < 0 || answer > 2) return;
-    assessmentDraft[assessmentStep] = answer;
-    renderAssessmentQuestion();
-    document.querySelector('.assessment-options button.selected')?.focus();
-}
-function goAssessmentStep(step) {
-    if (step < 0 || step > 4 || assessmentDraft.slice(0, step).includes(null)) return;
-    assessmentStep = step;
-    renderAssessmentQuestion();
-}
-function nextAssessmentStep() {
-    if (assessmentDraft[assessmentStep] === null) return;
-    if (assessmentStep < 4) goAssessmentStep(assessmentStep + 1);
-    else {
-        memoryAssessment = { version: 1, answers: [...assessmentDraft], date: new Date().toLocaleDateString('zh-CN') };
-        try { localStorage.setItem(assessmentStorageKey(), JSON.stringify(memoryAssessment)); } catch (_) {}
-        renderAssessmentReport(memoryAssessment);
-        updateAssessmentEntry();
-        if (typeof syncSettingsCacheDisplay === 'function') syncSettingsCacheDisplay();
-    }
-}
-function assessmentRadar(answers) {
-    const center = [160, 145], radius = 95;
-    const point = (index, scale) => {
-        const angle = -Math.PI / 2 + index * Math.PI * 2 / 5;
-        return [center[0] + Math.cos(angle) * radius * scale, center[1] + Math.sin(angle) * radius * scale];
-    };
-    const polygon = scale => WEALTH_DIMENSIONS.map((_, index) => point(index, scale).join(',')).join(' ');
-    const shape = answers.map((answer, index) => point(index, ASSESSMENT_SCORES[answer] / 100).join(',')).join(' ');
-    return `<svg viewBox="0 0 320 290" role="img" aria-label="五富配置准备度雷达图">
-        ${[0.25, 0.5, 0.75, 1].map(scale => `<polygon points="${polygon(scale)}" fill="none" stroke="#d8d3c7"/>`).join('')}
-        ${WEALTH_DIMENSIONS.map((_, index) => `<line x1="160" y1="145" x2="${point(index, 1)[0]}" y2="${point(index, 1)[1]}" stroke="#e4dfd5"/>`).join('')}
-        <polygon class="assessment-radar-shape" points="${shape}" fill="#c9a65c40" stroke="#aa8032" stroke-width="2"/>
-        ${WEALTH_DIMENSIONS.map((dimension, index) => {
-            const position = point(index, 1.34);
-            return `<text x="${position[0]}" y="${position[1]}" text-anchor="middle" font-size="12" fill="#334155">${dimension.name}<tspan x="${position[0]}" dy="17" fill="#987329">${ASSESSMENT_SCORES[answers[index]]}</tspan></text>`;
-        }).join('')}
-    </svg>`;
-}
-function renderAssessmentReport(report) {
-    const priorities = getAssessmentPriorities(report.answers);
-    const score = Math.round(report.answers.reduce((sum, answer) => sum + ASSESSMENT_SCORES[answer], 0) / 5);
-    document.getElementById('wealth-assessment-content').innerHTML = `
-        <div class="assessment-eyebrow">五富配置准备度 · ${report.date}</div>
-        <div class="assessment-score"><strong>${score}</strong> <span>/ 100 · 自评</span></div>
-        <p class="assessment-report-title">${score >= 75 ? '规划已较清晰，继续定期复核' : score >= 45 ? '已有基础，补齐关键安排' : '从家庭需求开始梳理'}</p>
-        <div class="assessment-radar">${assessmentRadar(report.answers)}</div>
-        <h3 class="assessment-next-title">优先关注</h3>
-        ${priorities.slice(0, 2).map(dimension => `<div class="assessment-priority"><strong>${dimension.name}</strong><p>${dimension.action}</p></div>`).join('')}
-        <div class="assessment-actions">
-            <button onclick="startWealthAssessment()">重新评估</button>
-            <button class="primary" onclick="consultAssessment()">咨询 AI 导师</button>
-        </div>
-        <p class="assessment-footnote">评估结果仅供家庭规划参考，与会员徽章独立计算，不构成投资、税务或医疗建议。</p>`;
-    pinAssessmentActions();
-}
-function consultAssessment() {
-    openTeacherChat('tao', '根据我的五富评估，下一步优先补齐什么？');
-}
-function updateAssessmentEntry() {
-    const report = getSavedAssessment();
-    if (!report) {
-        const entry = document.getElementById('ai-assessment-entry-summary');
-        if (entry) entry.textContent = '1 分钟自评五大维度，获取专属规划建议';
-        return;
-    }
-    const score = Math.round(report.answers.reduce((sum, answer) => sum + ASSESSMENT_SCORES[answer], 0) / 5);
-    document.getElementById('ai-assessment-entry-summary').textContent = `配置准备度 ${score} · 查看评估`;
-}
-
 document.addEventListener('DOMContentLoaded', () => {
     document.body.insertAdjacentHTML('beforeend', `
         <div id="home-column-modal" role="dialog" aria-modal="true" aria-labelledby="home-column-title" class="experience-overlay hidden">
@@ -1035,7 +893,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <input id="customer-service-input" maxlength="1000" autocomplete="off" placeholder="输入您的疑问…">
                     <button type="submit">发送</button>
                 </form>
-                <p class="customer-service-note">服务时间：工作日 09:00-21:00 · 专属商务经理一对一跟进</p>
+                <p class="customer-service-note">服务时间：工作日 <span>09:00-21:00</span> · 专属商务经理一对一跟进</p>
             </section>
         </div>
         <div data-ph="3" id="ai-chat-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-chat-name" class="experience-overlay hidden">
@@ -1097,16 +955,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button class="teacher-call-keyboard" type="button" onclick="endTeacherCall()"><i class="fa-solid fa-keyboard"></i> 切回打字</button>
                 </section>
             </section>
-        </div>
-        <div data-ph="3" id="wealth-assessment-modal" role="dialog" aria-modal="true" aria-labelledby="wealth-assessment-title" class="experience-overlay hidden">
-            <section class="experience-dialog assessment-dialog">
-                <header class="experience-modal-header">
-                    <h2 id="wealth-assessment-title">AI 五富评估</h2>
-                    <button onclick="closeExperienceModal('wealth-assessment-modal')" aria-label="关闭五富评估"><i class="fa-solid fa-xmark"></i></button>
-                </header>
-                <div id="wealth-assessment-content" class="assessment-content" role="region" aria-label="五富评估内容" tabindex="0"></div>
-                <footer id="wealth-assessment-footer" class="assessment-footer" aria-label="评估操作"></footer>
-            </section>
         </div>`);
     const callPage = document.createElement('div');
     callPage.id = 'teacher-call-page';
@@ -1132,7 +980,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setVoiceStatus('', 'all');
         if (!MobileNavigation.getRoute().pages.includes('teacher-call-page')) setTeacherMode('text');
     });
-    updateAssessmentEntry();
     document.getElementById('ai-chat-modal').addEventListener('app-page-enter', () => {
         setVoiceStatus('', 'text');
         if (typeof syncTeacherPromptsVisibility === 'function') syncTeacherPromptsVisibility();
@@ -1160,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
     MobileNavigation.registerPages();
 });
 
-if (typeof window !== 'undefined') window.resetAIExperienceState = function(phoneKey) {
+if (typeof window !== 'undefined') window.resetAIExperienceState = function() {
     stopVoiceRecognition(); stopTeacherVoice();
     callReadyToFinish = false; callTranscript = ''; voiceMessagesPending = false;
     lastManagerNotifyAt = 0;
@@ -1175,28 +1022,6 @@ if (typeof window !== 'undefined') window.resetAIExperienceState = function(phon
     }
     Object.values(teacherConversations).forEach(history => history.length = 0);
     customerServiceMessages.length = 0;
-    assessmentPhoneKey = String(phoneKey || '').replace(/[\s()-]/g, '') || 'default';
-    assessmentStep = 0; assessmentDraft = Array(5).fill(null); memoryAssessment = null;
     ['chat-box','customer-service-box'].forEach(id => { const el = document.getElementById(id); if (el) el.replaceChildren(); });
     ['chat-input','customer-service-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    updateAssessmentEntry();
-};
-if (typeof window !== 'undefined') window.getAIExperienceCacheBytes = function() {
-    try {
-        const key = assessmentStorageKey();
-        const raw = localStorage.getItem(key);
-        if (raw) return new Blob([raw]).size;
-    } catch (_) {}
-    return memoryAssessment ? new Blob([JSON.stringify(memoryAssessment)]).size : 0;
-};
-if (typeof window !== 'undefined') window.clearAIExperienceCache = function(onlyCurrentUser = true) {
-    try {
-        if (onlyCurrentUser) {
-            localStorage.removeItem(assessmentStorageKey());
-        } else {
-            Object.keys(localStorage).filter(key => key === ASSESSMENT_STORAGE_KEY || key.startsWith(ASSESSMENT_STORAGE_KEY + ':')).forEach(key => localStorage.removeItem(key));
-        }
-    } catch (_) {}
-    memoryAssessment = null; assessmentDraft = Array(5).fill(null); assessmentStep = 0;
-    updateAssessmentEntry();
 };

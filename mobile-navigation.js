@@ -9,30 +9,20 @@
         'replay-library-modal': '全部回放', 'notification-modal': '消息通知',
         'activity-calendar-modal': '活动日历', 'my-bookings-modal': '我的行程',
         'trade-records-modal': '我的订单', 'settings-modal': '设置',
-        'profile-edit-modal': '个人资料',
-        'compliance-modal': '投资者认证', 'password-modal': '修改密码',
+        'profile-edit-modal': '个人资料', 'password-modal': '修改密码',
         'e-ticket-modal': '电子票', 'after-sales-modal': '售后申请',
         'home-column-modal': '专栏回放', 'customer-service-modal': '专属客服',
         'ai-chat-modal': '专属 AI 导师',
-        'teacher-call-page': '语音通话',
-        'wealth-assessment-modal': 'AI 五富评估'
+        'teacher-call-page': '语音通话'
     };
     const minimumPhase = {
         'mall-detail-modal': 2, 'mall-buy-modal': 2, 'badge-modal': 2,
         'all-previews-modal': 2, 'preview-detail-modal': 2, 'notification-modal': 2,
         'activity-calendar-modal': 2, 'special-access-modal': 2,
-        'ai-chat-modal': 3, 'wealth-assessment-modal': 3,
-        'teacher-call-page': 3,
-        'compliance-modal': 3, 'after-sales-modal': 3
+        'ai-chat-modal': 3, 'teacher-call-page': 3, 'after-sales-modal': 3
     };
     const overlays = new Set([
-        'e-ticket-modal', 'badge-modal', 'special-access-modal',
-        'settings-modal', 'profile-edit-modal', 'compliance-modal',
-        'password-modal', 'notification-modal', 'after-sales-modal'
-    ]);
-    const sheets = new Set([
-        'settings-modal', 'profile-edit-modal', 'compliance-modal',
-        'password-modal', 'notification-modal', 'after-sales-modal'
+        'e-ticket-modal', 'badge-modal', 'special-access-modal'
     ]);
     const pages = new Map();
     const positions = new Map();
@@ -70,15 +60,6 @@
             page.classList.add('app-page');
             if (overlays.has(id)) {
                 page.classList.add('app-overlay');
-                if (sheets.has(id)) {
-                    page.classList.add('app-sheet');
-                    if (!content.querySelector('.app-sheet-handle')) {
-                        const handle = document.createElement('div');
-                        handle.className = 'app-sheet-handle';
-                        handle.setAttribute('aria-hidden', 'true');
-                        content.prepend(handle);
-                    }
-                }
                 content.classList.add('app-overlay-content');
                 page.setAttribute('role', 'dialog');
                 page.setAttribute('aria-modal', 'true');
@@ -129,6 +110,8 @@
             heading.tabIndex = -1;
             heading.textContent = title;
             header.append(back, heading);
+            const action = content.querySelector('.app-page-header-action');
+            if (action) header.append(action);
             page.prepend(header);
             shell.append(page);
             pages.set(id, page);
@@ -151,17 +134,13 @@
         const basePage = [...route.pages].reverse().find(id => !overlays.has(id));
         const visiblePages = overlays.has(nextTop)
             ? route.pages.slice(basePage ? route.pages.indexOf(basePage) : 0) : [nextTop];
-        const visibleOverlays = visiblePages.filter(id => overlays.has(id));
         shell.classList.toggle('has-app-page', Boolean(basePage));
         document.querySelectorAll('#app-body, #app-header, #app-tab-bar').forEach(el => {
             el.inert = Boolean(nextTop);
         });
         pages.forEach((page, id) => {
             const isVisible = visiblePages.includes(id);
-            const overlayRank = visibleOverlays.indexOf(id);
             page.classList.toggle('hidden', !isVisible);
-            page.classList.toggle('app-sheet-underneath', isVisible && sheets.has(id) && id !== nextTop);
-            page.classList.toggle('app-sheet-stacked', isVisible && sheets.has(id) && overlayRank > 0);
             if (isForward && id === nextTop && previousTop !== nextTop) {
                 page.classList.remove('app-entering');
                 void page.offsetWidth;
@@ -291,6 +270,10 @@
             action: origin?.getAttribute('onclick')
         });
         paint({ ...route, pages: [...route.pages, id] });
+        // Hidden pages retain their old scroll offsets. Only reset fresh pushes,
+        // leaving back/forward restoration and conversation logs alone.
+        pages.get(id).querySelectorAll('.app-page-content, .app-overlay-content, .overflow-y-auto, .watch-scroll')
+            .forEach(el => { el.scrollTop = 0; });
         rememberRoute();
     };
     window.closeAppPage = function (id) {

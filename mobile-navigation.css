@@ -5,7 +5,6 @@ html, body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
-body { background: #e9e5dd; }
 #mobile-app-shell {
     height: var(--app-height, 100dvh);
     min-height: 0;
@@ -23,28 +22,49 @@ body { background: #e9e5dd; }
     outline: 2px solid #c9a35f;
     outline-offset: 2px;
 }
-#app-header {
-    background: rgba(255, 253, 248, 0.9) !important;
-    backdrop-filter: blur(18px) saturate(1.25);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
-    border-bottom-color: rgba(180, 149, 92, 0.14) !important;
-    box-shadow: 0 1px 12px rgba(15, 23, 42, 0.04) !important;
+#app-phase-banner {
+    flex-shrink: 0;
+    background: var(--lux-obsidian);
+    color: var(--lux-champagne);
+    border: 0;
+    padding: 6px 12px;
 }
-#app-body { min-height: 0; padding-bottom: 20px; overscroll-behavior-y: contain; }
+#app-phase-banner p { font-size: 11px; line-height: 1.45; }
+#app-phase-banner p + p { color: #bfc6d0; font-size: 10px; }
+#app-phase-banner button { font-size: 11px; color: #cbd2dc; background: transparent; border-color: #ffffff30; padding: 4px 7px; }
+#app-phase-banner button[aria-pressed="true"] { background: var(--lux-champagne); color: var(--lux-obsidian); border-color: transparent; }
+#app-header, #app-tab-bar {
+    background: var(--lux-paper);
+    border-color: var(--lux-line);
+    box-shadow: none;
+    flex-shrink: 0;
+}
+#app-header { padding: 7px var(--gutter); }
+#app-header h1 { font-size: 18px; letter-spacing: .08em; color: var(--lux-ink); }
+#app-header .brand-logo-img { width: 33px; height: 33px; box-shadow: none; }
+#header-customer-service { color: var(--lux-bronze); background: #f6f1e6; box-shadow: none; border: 0; }
+#app-body { min-height: 0; overscroll-behavior-y: contain; }
 #app-body > section:not(.hidden) {
     animation: app-tab-fade 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 #app-tab-bar {
     position: relative;
     bottom: auto;
-    flex-shrink: 0;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
-    background: rgba(255, 253, 248, 0.94) !important;
-    backdrop-filter: blur(18px) saturate(1.25);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
-    border-top-color: rgba(180, 149, 92, 0.16) !important;
+    padding-top: 8px;
 }
-.has-app-page > :not(.app-page):not(#toast):not(#login-gate) { visibility: hidden; }
+#app-tab-bar > button { position: relative; flex: 1; color: #65707d; min-height: 44px; }
+#app-tab-bar > button > span { font-size: 11px; margin-top: 2px; font-weight: inherit; }
+#app-tab-bar > button.text-amber-700 { color: var(--lux-bronze); }
+#app-tab-bar > button.text-amber-700::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    width: 24px;
+    height: 2px;
+    background: var(--lux-gold);
+}
+.has-app-page > :not(.app-page, dialog):not(#toast):not(#login-gate) { visibility: hidden; }
 #toast {
     z-index: 100;
     max-width: calc(100vw - 32px);
@@ -64,7 +84,7 @@ body { background: #e9e5dd; }
     width: 100%;
     height: 100%;
     padding: env(safe-area-inset-top) 0 0 !important;
-    background: #faf8f3 !important;
+    background: var(--lux-canvas);
     backdrop-filter: none !important;
     display: flex !important;
     flex-direction: column;
@@ -96,103 +116,20 @@ body { background: #e9e5dd; }
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: 22px;
-    background: #fffdf8;
-    border: 1px solid rgba(203, 180, 127, 0.45);
-    box-shadow: 0 26px 68px -14px rgba(7, 16, 31, 0.44), 0 8px 22px -6px rgba(7, 16, 31, 0.18);
+    border-radius: 19px;
+    background: var(--lux-paper);
+    border: 1px solid #ffffffad;
+    box-shadow: 0 24px 64px -16px #07101f63, 0 4px 16px #07101f1c;
     animation: none !important;
 }
-.app-page.app-overlay:not(.app-sheet).app-entering > .app-overlay-content {
+.app-page.app-overlay.app-entering > .app-overlay-content {
     animation: app-dialog-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-/* Floating secondary card sheets hovering over the blurred active screen */
-.app-page.app-sheet {
-    padding: max(46px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
-    background: rgba(12, 18, 30, 0.44) !important;
-    backdrop-filter: blur(9px) saturate(1.15) !important;
-    -webkit-backdrop-filter: blur(9px) saturate(1.15) !important;
-    align-items: flex-end !important;
-    justify-content: center !important;
-}
-.app-page.app-sheet.app-sheet-stacked {
-    background: rgba(12, 18, 30, 0.22) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-.app-page.app-sheet > .app-overlay-content {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 428px;
-    max-height: min(85dvh, 720px);
-    overflow: hidden;
-    padding: 0 !important;
-    border-radius: 24px !important;
-    background: #faf8f3 !important;
-    border: 1px solid rgba(203, 180, 127, 0.46) !important;
-    box-shadow: 0 28px 68px -12px rgba(7, 16, 31, 0.42), 0 10px 24px -6px rgba(7, 16, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, filter 220ms ease;
-    transform-origin: center bottom;
-}
-.app-page.app-sheet.app-entering > .app-overlay-content {
-    animation: app-sheet-rise 270ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-.app-page.app-sheet.app-sheet-underneath > .app-overlay-content {
-    transform: scale(0.952) translateY(-10px);
-    opacity: 0.72;
-    filter: brightness(0.96);
-    pointer-events: none;
-}
-.app-sheet-handle {
+.app-overlay-icon {
     width: 36px;
-    height: 4px;
-    margin: 9px auto 2px;
-    border-radius: 999px;
-    background: rgba(129, 99, 50, 0.24);
-    flex-shrink: 0;
-}
-.app-sheet-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 18px 13px;
-    background: rgba(250, 248, 243, 0.94);
-    border-bottom: 1px solid rgba(180, 149, 92, 0.16);
-    flex-shrink: 0;
-}
-.app-sheet-header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-.app-sheet-header-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
-.app-sheet-title {
-    font-family: "Songti SC", "Noto Serif SC", serif;
-    font-size: 16px;
-    line-height: 1.4;
-    font-weight: 700;
-    color: #172235;
-    letter-spacing: 0.02em;
-}
-.app-sheet-subtitle {
-    font-size: 11px;
-    color: #7b6c54;
-    margin-top: 1px;
-}
-.app-sheet-icon-btn {
-    width: 32px;
-    height: 32px;
-    min-width: 32px !important;
-    min-height: 32px !important;
-    border-radius: 999px;
-    background: #efeae0;
+    height: 36px;
+    border-radius: 50%;
+    background: #edebe5;
     color: #647084;
     display: inline-flex;
     align-items: center;
@@ -201,49 +138,26 @@ body { background: #e9e5dd; }
     transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
     flex-shrink: 0;
 }
-.app-sheet-icon-btn:hover {
+.app-overlay-icon:hover {
     background: #e6dfd1;
     color: #172235;
 }
-.app-sheet-icon-btn:active {
+.app-overlay-icon:active {
     transform: scale(0.93);
 }
-.app-sheet-text-action {
-    min-height: 32px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-    color: #816332;
-    background: rgba(203, 180, 127, 0.16);
-    border: 1px solid rgba(203, 180, 127, 0.28);
-    white-space: nowrap;
-    transition: background-color 160ms ease, opacity 160ms ease;
+.app-page > .account-page {
+    padding: 16px clamp(16px, 4.6vw, 18px) max(20px, env(safe-area-inset-bottom));
+    background: #faf8f3;
+    overflow-wrap: anywhere;
 }
-.app-sheet-text-action:hover:not(:disabled) {
-    background: rgba(203, 180, 127, 0.26);
+.account-page .account-card {
+    background-color: white;
+    border: 1px solid var(--lux-line);
+    border-radius: 13px;
+    box-shadow: var(--lux-shadow);
 }
-.app-sheet-text-action:disabled {
-    color: #b4aba0;
-    background: transparent;
-    border-color: transparent;
-    cursor: default;
-}
-.app-sheet-body {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 16px 18px 20px;
-}
-.app-sheet .app-sheet-card {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(203, 180, 127, 0.28);
-    border-radius: 16px;
-    box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04);
-}
-.app-sheet .app-sheet-card.bg-amber-50\/40 {
-    background-color: #fffbf2 !important;
+.account-page .account-card.bg-amber-50\/40 {
+    background-color: #fffbf2;
     border-color: rgba(217, 175, 92, 0.55);
 }
 .app-overlay h2:focus,
@@ -251,26 +165,48 @@ body { background: #e9e5dd; }
 .app-overlay .app-overlay-content:focus {
     outline: none;
 }
-#e-ticket-modal.app-overlay > .app-overlay-content { max-width: 330px; }
-.app-page.app-overlay .experience-modal-header { display: flex; }
-.app-overlay .app-overlay-dismiss:not(.app-sheet-icon-btn) { min-width: 38px; min-height: 38px; }
+#e-ticket-modal.app-overlay > .app-overlay-content { max-width: 340px; }
+#e-ticket-modal .app-overlay-content > div:first-child { background: var(--lux-obsidian); padding: 15px 18px; }
+#e-ticket-modal h3, #eticket-title { font-size: 16px; line-height: 1.55; }
+#eticket-subtitle { color: #d3d7da; font-size: 12px; }
+#eticket-title + div { font-size: 13px; }
+#eticket-title + div + div { padding-top: 16px; border-top: 1px dashed #cec6b5; }
+#eticket-no { font-size: 12px; overflow-wrap: anywhere; }
+#badge-modal .app-overlay-content { display: flex; flex-direction: column; padding: var(--gutter); }
+#badge-modal .app-overlay-content > button { min-height: 40px; }
+#badge-modal-title { font-size: 17px; }
+.account-page :is(.text-\[10px\],.text-\[11px\]) { font-size: 12px; }
+#settings-modal [role="switch"][aria-checked="true"] { background: #a37d40; }
+#settings-modal .account-card .text-xs { font-size: 13px; }
+#settings-summary-name { font-size: 14px; }
+#settings-summary-meta { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+#settings-profile-card .w-12 { width: 42px; height: 42px; border: 1px solid var(--lux-gold); }
+.app-overlay .app-overlay-dismiss:not(.app-overlay-icon) { min-width: 38px; min-height: 38px; }
 .app-overlay .teacher-reference-dialog { padding: 20px; }
 .app-overlay .teacher-reference-dialog audio { width: 100%; margin: 20px 0 16px; }
-.app-page.app-overlay #badge-modal-body { max-height: 50dvh !important; }
+#badge-modal .app-overlay-content > :not(#badge-modal-body) { flex-shrink: 0; }
+#badge-modal-body { min-height: 0; max-height: min(54dvh, 480px); }
+@media (max-height: 640px) {
+    #eticket-qr { width: 108px; height: 108px; }
+    #e-ticket-modal .app-overlay-content > div:first-child { padding: 8px 14px; }
+    #e-ticket-modal .app-overlay-content > div + div { padding: 12px; }
+    #e-ticket-modal .space-y-3 > * + * { margin-top: 8px; }
+    #eticket-title + div + div { padding-block: 8px 0; }
+}
 .app-page-header {
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr) 76px;
+    grid-template-columns: clamp(54px, 17vw, 76px) minmax(0, 1fr) clamp(54px, 17vw, 76px);
     align-items: center;
     min-height: 58px;
     flex-shrink: 0;
     padding: 4px 12px;
-    background: #faf8f3;
+    background: var(--lux-paper);
     color: #172235;
     border-bottom: 1px solid #e6dfd1;
 }
 .app-page-header h1 {
-    font-family: "Songti SC", "Noto Serif SC", serif;
-    font-size: 16px;
+    font-family: var(--lux-serif);
+    font-size: 17px;
     line-height: 1.5;
     font-weight: 700;
     text-align: center;
@@ -334,47 +270,42 @@ body { background: #e9e5dd; }
     overscroll-behavior: contain;
     padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
-.app-page-structured > .app-page-content { overflow: hidden !important; }
+.app-page-structured > .app-page-content {
+    overflow: hidden !important;
+    padding-bottom: 0;
+}
+.calendar-events { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 .app-page .app-obsolete-close { display: none !important; }
 .app-page .experience-modal-header { display: none; }
-.app-page:not(.app-page-structured) [class*="max-h-"] { max-height: none !important; }
 .app-page input:not([type="checkbox"]), .app-page textarea, .app-page select { font-size: 16px; }
 .app-page button { touch-action: manipulation; }
 .app-page input, .app-page textarea { scroll-margin-top: 16px; }
 .app-page .home-column-list { flex: 1; align-content: start; }
 .app-page .teacher-reference-dialog { display: block; }
 .app-page .teacher-reference-dialog audio { margin-top: 28px; }
-.app-page .teacher-dialog { background: #faf8f3; }
-.app-page .teacher-dialog.voice-mode { background: #101c2b; }
-.app-page .teacher-call-panel { padding-top: 4px; }
-.app-page .teacher-chat-toolbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-.app-page .teacher-portrait p, .app-page .teacher-portrait #teacher-portrait-source { padding-right: 0; }
-.app-page .teacher-portrait > div:not(.teacher-wave) { align-self: center; padding: 4px 86px 4px 0; min-width: 0; }
-.app-page .teacher-portrait > img { align-self: center; width: 76px; height: 76px; min-height: 76px; }
-.app-page .teacher-portrait-actions { gap: 8px; }
-.app-page .teacher-portrait button { min-height: 32px; }
-.app-page .teacher-input input { min-width: 0; }
-.app-page .teacher-chat-box { min-height: 64px; }
-.app-page .customer-service-dialog { height: auto; }
-.app-page .customer-service-dialog .teacher-chat-box { min-height: 100px; }
-.app-page .app-page-content > [class*="border-t"] { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-#live-modal.app-page { background: #0a1220 !important; }
-#live-modal .app-page-header { background: #0a1220; color: #f6e8cd; border-color: #263347; }
-#live-modal .app-page-back { color: #ead0a1; }
-#live-modal .app-page-content { background: #0a1220; padding-bottom: env(safe-area-inset-bottom); }
+.app-page-structured .app-page-content > .border-t { flex-shrink: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+/* Player and voice pages share a single uninterrupted dark stage. */
+:is(#live-modal,#teacher-call-page).app-page,
+:is(#live-modal,#teacher-call-page) .app-page-content,
+:is(#live-modal,#teacher-call-page) .app-page-header {
+    background: var(--lux-obsidian);
+    color: #fcf5e8;
+    border-color: #ffffff18;
+}
+:is(#live-modal,#teacher-call-page) .app-page-back { color: var(--lux-champagne); }
+#ai-chat-modal > .app-page-content,
+#customer-service-modal > .app-page-content { padding-bottom: 0; }
 @media (max-width: 448px) {
     #mobile-app-shell { border: 0; box-shadow: none; }
 }
-@media (max-height: 640px) {
-    .app-page .teacher-portrait { margin-bottom: 8px; }
-    .app-page .teacher-switch { margin-top: 8px; margin-bottom: 8px; }
-}
-
 .app-page:not(.app-overlay) .app-legacy-modal-header { display: none !important; }
 .app-page-hint { margin: 0; padding: 8px 12px; background: #f2eee5; color: #7b6c54; font-size: 11px; line-height: 1.6; flex-shrink: 0; }
 /* The native dialogs live in the top layer and never enter page history. */
 #confirm-dialog-modal,
 #legal-doc-modal {
+    max-height: calc(var(--app-height, 100dvh) - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     width: calc(100% - 36px);
     max-width: 368px;
     margin: auto;
@@ -397,7 +328,7 @@ body { background: #e9e5dd; }
 }
 #confirm-dialog-title,
 #legal-doc-title {
-    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-family: var(--lux-serif);
     font-size: 17px;
     font-weight: 700;
     color: #172235;
@@ -431,7 +362,6 @@ body { background: #e9e5dd; }
 #confirm-dialog-modal.is-danger #confirm-dialog-accept { background: #a63434; color: #fff9ef; border-color: #a63434; }
 #confirm-dialog-modal button:focus-visible,
 #legal-doc-modal button:focus-visible { outline: 2px solid #c9a35f; outline-offset: 2px; }
-img, .card-white, [class*="rounded"][class*="overflow-hidden"] { background-color: #e9e5dc; }
 img { background-image: linear-gradient(135deg, #ece9e1, #dadfdc); }
 .brand-logo-img { background: transparent !important; background-image: none !important; }
 .confirm-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -441,10 +371,6 @@ img { background-image: linear-gradient(135deg, #ece9e1, #dadfdc); }
 @keyframes app-scrim-fade {
     from { opacity: 0; }
     to { opacity: 1; }
-}
-@keyframes app-sheet-rise {
-    from { opacity: 0; transform: translateY(28px) scale(0.985); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes app-dialog-pop {
     from { opacity: 0; transform: scale(0.95) translateY(8px); }
@@ -471,10 +397,15 @@ img { background-image: linear-gradient(135deg, #ece9e1, #dadfdc); }
 }
 
 @media (max-width: 360px) {
-    .app-page.app-sheet { padding: max(36px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important; }
-    .app-sheet-header { padding: 8px 14px 12px; }
-    .app-sheet-body { padding: 14px 14px 18px; }
-    .app-page .teacher-portrait > img { width: 68px; height: 68px; min-height: 68px; }
+    #app-phase-banner button { padding-inline: 5px; }
+    #app-phase-banner { padding-inline: 9px; }
+    #settings-profile-card { gap: 6px; padding: 12px; }
+    #settings-profile-card .flex { gap: 6px; }
+    .account-page .profile-photo { gap: 6px; }
+    .account-page .profile-photo p { text-wrap: balance; }
+    #profile-edit-modal .account-card { padding: 12px; }
+    #profile-edit-modal .grid input { padding-inline: 8px; }
+    #settings-modal .account-card > .flex { padding-block: 12px; }
     #mobile-app-shell > header { padding-left: 10px; padding-right: 10px; }
     #mobile-app-shell > header > div:last-child { gap: 2px; }
     #mobile-app-shell > header > div:last-child > * { margin-left: 0; }
